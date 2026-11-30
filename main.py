@@ -12,11 +12,22 @@ from pipelines.geografia.pipeline import Geografia
 from pipelines.gobierno_y_seguridad.pipeline import GobiernoYSeguridad
 from pipelines.historia.pipeline import Historia
 
+SECCIONES = {
+    "historia": Historia,
+    "demografia": Demografia,
+    "directorio_municipal": DirectorioMunicipal,
+    "geografia": Geografia,
+    "economia": Economia,
+    "gobierno_y_seguridad": GobiernoYSeguridad,
+}
 
-def run(clave: str, pipeline: Pipeline, prod: bool = False) -> None:
+
+def run(
+    clave: str, pipeline: Pipeline, prod: bool = False, seccion: str | None = None
+) -> None:
     Logger.info(f"Processing region: {clave}")
     context = pipeline.run(clave)
-    tex_path = render(clave, context, prod)
+    tex_path = render(clave, context, prod, seccion)
     if prod:
         compile_prod(tex_path)
     else:
@@ -56,21 +67,14 @@ def main() -> None:
     parser.add_argument("--prod", action="store_true")
     parser.add_argument("--desde", type=str, default=None)
     parser.add_argument("--hasta", type=str, default=None)
+    parser.add_argument("--seccion", choices=SECCIONES, default=None)
     args = parser.parse_args()
 
-    pipeline = Pipeline(
-        sections=[
-            Historia(),
-            Demografia(),
-            DirectorioMunicipal(),
-            Geografia(),
-            Economia(),
-            GobiernoYSeguridad(),
-        ]
-    )
+    clases = [SECCIONES[args.seccion]] if args.seccion else SECCIONES.values()
+    pipeline = Pipeline(sections=[cls() for cls in clases])
 
     if args.region:
-        run(_normalizar_o_salir(args.region), pipeline, args.prod)
+        run(_normalizar_o_salir(args.region), pipeline, args.prod, args.seccion)
         return
 
     claves = _acotar(
@@ -79,7 +83,7 @@ def main() -> None:
         _normalizar_o_salir(args.hasta),
     )
     for clave in claves:
-        run(clave, pipeline, args.prod)
+        run(clave, pipeline, args.prod, args.seccion)
 
 
 if __name__ == "__main__":

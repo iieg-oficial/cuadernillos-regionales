@@ -11,7 +11,9 @@ PROD_TEX_DIR = Path("output/tex/prod")
 BUNDLE_FONTS_DIR = "fonts"
 
 
-def render(clave_region: str, context: dict, prod: bool = False) -> Path:
+def render(
+    clave_region: str, context: dict, prod: bool = False, seccion: str | None = None
+) -> Path:
     Logger.info("Renderizando template LaTeX")
     env = Environment(
         loader=FileSystemLoader("templates"),
@@ -22,9 +24,11 @@ def render(clave_region: str, context: dict, prod: bool = False) -> Path:
         comment_start_string="<#",
         comment_end_string="#>",
     )
-    template = env.get_template("reporte.tex.j2")
+    template = env.get_template("seccion.tex.j2" if seccion else "reporte.tex.j2")
     region = get_region_by_clave(clave_region)
     slug = f"{get_region_slug(region.clave)}_cuadernillo_regional_2026"
+    if seccion:
+        slug += f"_{seccion}"
     if prod:
         output_path = PROD_TEX_DIR / slug / f"{slug}.tex"
     else:
@@ -37,6 +41,7 @@ def render(clave_region: str, context: dict, prod: bool = False) -> Path:
         template.render(
             fonts_path=f"{BUNDLE_FONTS_DIR}/" if prod else app_settings.FONTS_PATH,
             assets_path=app_settings.ASSETS_PATH,
+            seccion=seccion,
             escudo_path=str(escudo) if escudo else None,
             **context,
         )
