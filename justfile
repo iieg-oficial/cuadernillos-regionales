@@ -23,6 +23,11 @@ run:
 run-one clave:
     uv run python main.py --region {{clave}}
 
+# Genera una sola sección; sin clave, para todas las regiones
+[group("dev")]
+seccion nombre clave:
+    uv run python main.py --seccion {{nombre}} {{ if clave != "" { "--region " + clave } else { "" } }}
+
 # Genera los cuadernillos de una muestra representativa
 [group("dev")]
 run-sample:
