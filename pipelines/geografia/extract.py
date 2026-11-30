@@ -10,4 +10,4 @@ class Extract(Stage):
         settings = DatabaseSettings.from_env("cuadernillos_geo")
         with get_session(settings) as session:
             session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
-            return get_region_indicators(session, input_data.clave)
+            return get_region_indicators(session, input_data.nombre)
