@@ -34,18 +34,20 @@ DETALLES = (
 )
 
 
-def get_region_indicators(session, clave):
-    params = {"clave": clave}
+def get_region_indicators(session, nombre):
+    # La DB usa su propia numeración de regiones; el nombre es la llave común.
     scalars = (
         session.execute(
             text(
-                "SELECT * FROM cuadernillos_tab.ge_regiones WHERE clave_region = :clave"
+                "SELECT * FROM cuadernillos_tab.ge_regiones "
+                "WHERE nombre_region = :nombre"
             ),
-            params,
+            {"nombre": nombre},
         )
         .mappings()
         .one()
     )
+    params = {"clave": scalars["clave_region"]}
     details = {}
     for table in DETALLES:
         query = text(

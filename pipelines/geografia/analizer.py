@@ -204,6 +204,7 @@ class Analizer(Stage):
                     for key in ("min", "mean", "max")
                 ),
             )
-        wind = _wind(self.clave, scalars)
+        # El insumo de viento se entrega con el dump y usa su clave_region.
+        wind = _wind(scalars["clave_region"], scalars)
         chart("dg_viento", plot_vientos, wind, active=wind)
         return ctx

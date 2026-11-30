@@ -1,6 +1,6 @@
 
 # Muestra representativa: metropolitana, costa, norte, sur y valles
-SAMPLE := "1 5 8 10 12"
+SAMPLE := "12 9 1 6 10"
 
 default:
     just --list --unsorted
