@@ -10,7 +10,7 @@
 \begin{center}
   {\color{colorSeccion}\garetextrabold\fontsize{36}{40}\selectfont Gobierno y seguridad}\\[1.4cm]
   {\color{colorTexto}\garetmedium\fontsize{14}{18}\selectfont
-   \addfontfeature{LetterSpace=22.0}\MakeUppercase{Región << nombre_region >>}}\\[3.6cm]
+   \addfontfeature{LetterSpace=22.0}\MakeUppercase{<< gs_region_nombre >>}}\\[3.6cm]
   {\color{colorTexto}\garetextrabold\fontsize{16}{20}\selectfont
    \addfontfeature{LetterSpace=22.0}AGOSTO 2026}
 \end{center}
@@ -21,26 +21,20 @@
 
 El análisis del desarrollo institucional en el ámbito municipal requiere del uso de indicadores objetivos estándar que permitan evaluar dimensiones específicas del funcionamiento gubernamental y de su interacción con la ciudadanía. Estos indicadores tienen gran importancia para el estudio de la gobernanza local, ya que reflejan tanto la capacidad de gestión de los municipios como las condiciones de participación democrática y de seguridad en el territorio.
 
+Para este propósito se han seleccionado tres indicadores que cuentan con reconocimiento metodológico y disponibilidad sistemática de información estadística:
+
 \begin{enumerate}
     \item \textbf{\textcolor{primary}{Porcentaje de participación ciudadana en elecciones.}} Este indicador refleja el nivel de involucramiento de la población en los procesos democráticos a través del voto. La participación electoral constituye una medida esencial de legitimidad institucional y un elemento clave para valorar la fortaleza de los mecanismos de representación política a nivel municipal.
-<% if gs_ingresos_propios_activa %>
     \item \textbf{\textcolor{primary}{Porcentaje de ingresos propios e ingresos per cápita.}} La capacidad de los gobiernos municipales para generar ingresos propios es un componente central de su autonomía financiera y de su sostenibilidad fiscal. El análisis de este indicador, complementado con el cálculo de ingresos per cápita, permite identificar diferencias en el esfuerzo recaudatorio y en la disponibilidad de recursos para la provisión de bienes y servicios públicos.
-<% endif %>
     \item \textbf{\textcolor{primary}{Delitos del fuero común.}} La incidencia delictiva constituye un factor determinante en la evaluación del entorno institucional, ya que la seguridad pública incide directamente en la calidad de vida de la población y en la confianza hacia las instituciones. El seguimiento de los delitos del fuero común a nivel municipal ofrece un acercamiento a los retos de gobernabilidad y a las condiciones de orden público.
 \end{enumerate}
-La fuente de consulta de cada indicador se encuentra citada explícitamente en cada cuadro. Su consideración conjunta permite disponer de un marco de análisis sólido y comparable para examinar la dimensión institucional del desarrollo municipal. A través de ellos es posible identificar fortalezas y limitaciones en la participación democrática, la capacidad financiera y la seguridad, tres aspectos que resultan fundamentales para comprender la solidez institucional y el desempeño de los gobiernos locales.
+
+La fuente de consulta de cada indicador se encuentra citada explícitamente en cada tabla. Su consideración conjunta permite disponer de un marco de análisis sólido y comparable para examinar la dimensión institucional del desarrollo municipal. A través de ellos es posible identificar fortalezas y limitaciones en la participación democrática, la capacidad financiera y la seguridad, tres aspectos que resultan fundamentales para comprender la solidez institucional y el desempeño de los gobiernos locales.
 
 \newpage
 \subsection{Porcentaje de participación ciudadana en elecciones}
 
-En << gs_anio_elecciones >>, la región << nombre_region >> registró una participación electoral
-del << gs_porcentaje_participacion_electoral >>\%, que lo colocó en el lugar
-<< gs_posicion_eleccion >> de los 125 municipios. Durante << gs_penultimo_anio_eleccion >>
-la participación fue del << gs_porcentaje_participacion_penultimo_anio_eleccion >> \% y ubicó al
-municipio en el lugar << gs_posicion_participacion_penultimo_anio_eleccion >> a nivel estatal,
-mientras que en << gs_antepenultimo_anio_eleccion >> fue del
-<< gs_porcentaje_participacion_antepenultimo_anio_eleccion >> \% y ocupó el lugar
-<< gs_posicion_participacion_antepenultimo_anio_eleccion >>.
+En << gs_anio_elecciones >> el municipio de << gs_municipio_mayor_participacion_regional >> registró la mayor participación electoral en elecciones municipales dentro de los municipios de la región << gs_region_nombre >>, con una participación de << gs_porc_municipio_mayor_participacion_regional >>\%, que a su vez lo colocó en el lugar << gs_lugar_estatal_mayor_participacion_regional >> de los 125 municipios del estado. En contraparte el municipio con la menor participación fue << gs_municipio_menor_participacion_regional >> con el << gs_porc_municipio_menor_participacion_regional >>\%, ubicándose en el lugar << gs_lugar_estatal_menor_participacion_regional >> a nivel estatal.
 
 \setlength{\tabcolsep}{3pt}
 \footnotesize
@@ -53,21 +47,21 @@ mientras que en << gs_antepenultimo_anio_eleccion >> fue del
                   >{\raggedleft\arraybackslash}m{\dimexpr0.18\linewidth - 2\tabcolsep\relax}
                   >{\raggedleft\arraybackslash}m{\dimexpr0.08\linewidth - 2\tabcolsep\relax}}
 
-\caption{\textbf{Porcentaje de participación ciudadana en elecciones por municipio en la región << nombre_region >>} \\
+\caption{\textbf{Porcentaje de participación ciudadana en elecciones por municipio en la región << gs_region_nombre >>} \\
 << gs_antepenultimo_anio_eleccion >>, << gs_penultimo_anio_eleccion >> y << gs_anio_elecciones >>}
 \label{cuadro_participacion_ciudadana_elecciones} \\
 
 \hline
 \rowcolor{gray!30}
 & &
-\multicolumn{2}{>{\centering\arraybackslash}m{\dimexpr0.26\linewidth - 2\tabcolsep\relax}}{\cellcolor{gray!30}\textbf{Elecciones << gs_antepenultimo_anio_eleccion >>}} &
-\multicolumn{2}{>{\centering\arraybackslash}m{\dimexpr0.26\linewidth - 2\tabcolsep\relax}}{\cellcolor{gray!30}\textbf{Elecciones << gs_penultimo_anio_eleccion >>}} &
-\multicolumn{2}{>{\centering\arraybackslash}m{\dimexpr0.26\linewidth - 2\tabcolsep\relax}}{\cellcolor{gray!30}\textbf{Elecciones << gs_anio_elecciones >>}} \\
+\multicolumn{2}{>{\centering\arraybackslash}m{\dimexpr0.26\linewidth - 2\tabcolsep\relax}}{\cellcolor{gray!30}\textbf{\scriptsize Elecciones << gs_antepenultimo_anio_eleccion >>}} &
+\multicolumn{2}{>{\centering\arraybackslash}m{\dimexpr0.26\linewidth - 2\tabcolsep\relax}}{\cellcolor{gray!30}\textbf{\scriptsize Elecciones << gs_penultimo_anio_eleccion >>}} &
+\multicolumn{2}{>{\centering\arraybackslash}m{\dimexpr0.26\linewidth - 2\tabcolsep\relax}}{\cellcolor{gray!30}\textbf{\scriptsize Elecciones << gs_anio_elecciones >>}} \\
 \rowcolor{gray!30}
 \thh{0.08}{\scriptsize Clave} & \thh{0.14}{\scriptsize Municipio} &
-\thhl{0.18}{\scriptsize Participación (\%)} & \thhl{0.08}{\scriptsize Lugar} &
-\thhl{0.18}{\scriptsize Participación (\%)} & \thhl{0.08}{\scriptsize Lugar} &
-\thhl{0.18}{\scriptsize Participación (\%)} & \thhl{0.08}{\scriptsize Lugar} \\
+\thhl{0.18}{\scriptsize Porcentaje de\linebreak participación} & \thhl{0.08}{\scriptsize Lugar\linebreak estatal} &
+\thhl{0.18}{\scriptsize Porcentaje de\linebreak participación} & \thhl{0.08}{\scriptsize Lugar\linebreak estatal} &
+\thhl{0.18}{\scriptsize Porcentaje de\linebreak participación} & \thhl{0.08}{\scriptsize Lugar\linebreak estatal} \\
 \hline
 \endfirsthead
 
@@ -75,9 +69,9 @@ mientras que en << gs_antepenultimo_anio_eleccion >> fue del
 \hline
 \rowcolor{gray!30}
 \thh{0.08}{\scriptsize Clave} & \thh{0.14}{\scriptsize Municipio} &
-\thhl{0.18}{\scriptsize Participación (\%)} & \thhl{0.08}{\scriptsize Lugar\linebreak estatal} &
-\thhl{0.18}{\scriptsize Participación (\%)} & \thhl{0.08}{\scriptsize Lugar\linebreak estatal} &
-\thhl{0.18}{\scriptsize Participación (\%)} & \thhl{0.08}{\scriptsize Lugar\linebreak estatal} \\
+\thhl{0.18}{\scriptsize Porcentaje de\linebreak participación} & \thhl{0.08}{\scriptsize Lugar\linebreak estatal} &
+\thhl{0.18}{\scriptsize Porcentaje de\linebreak participación} & \thhl{0.08}{\scriptsize Lugar\linebreak estatal} &
+\thhl{0.18}{\scriptsize Porcentaje de\linebreak participación} & \thhl{0.08}{\scriptsize Lugar\linebreak estatal} \\
 \hline
 \endhead
 
@@ -87,44 +81,24 @@ mientras que en << gs_antepenultimo_anio_eleccion >> fue del
 
 \hline
 \tablefooterrow{8}{Nota: & El lugar se refiere a la posición que ocupa el municipio a nivel estatal.\\
-Fuente: & IEPC. Resultados del Proceso Electoral Local << gs_antepenultimo_anio_eleccion >>,
-<< gs_penultimo_anio_eleccion >> y << gs_anio_elecciones >>.}
+Fuente: & IEPC. Resultados del Proceso Electoral Local << gs_antepenultimo_anio_eleccion >>, << gs_penultimo_anio_eleccion >> y << gs_anio_elecciones >>.}
 \endlastfoot
 
 <% for row in gs_tabla_participacion %>
-<% if row.es_objetivo %>\rowcolor{filaResaltada}<% endif %>
-<% if row.es_objetivo %>\thdr{<< row.clave >>}<% else %><< row.clave >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.municipio >>}<% else %><< row.municipio >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pct_antepenultimo >>}<% else %><< row.pct_antepenultimo >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pos_antepenultimo >>}<% else %><< row.pos_antepenultimo >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pct_penultimo >>}<% else %><< row.pct_penultimo >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pos_penultimo >>}<% else %><< row.pos_penultimo >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pct_ultimo >>}<% else %><< row.pct_ultimo >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pos_ultimo >>}<% else %><< row.pos_ultimo >><% endif %> \\
+<< row.clave >> & << row.municipio >> & << row.pct_antepenultimo >> & << row.pos_antepenultimo >> & << row.pct_penultimo >> & << row.pos_penultimo >> & << row.pct_ultimo >> & << row.pos_ultimo >> \\
 \hline
 <% endfor %>
 
 \end{longtable}
 \normalsize
-<% if gs_ingresos_propios_activa %>
+
 \newpage
 
 \subsection{Porcentaje de ingresos propios e ingresos per cápita}
 
-\noindent En << gs_anio_efipem >>, la región << nombre_region >> registró un porcentaje\footnote{El porcentaje refleja la relación entre los ingresos propios y los ingresos totales del municipio. Los ingresos per cápita se calculan respecto al total de ingresos del municipio.} de
-ingresos propios respecto a su total de ingresos de << gs_porcentaje_ingresos_propios_respecto_total >>\%,
-que lo colocó en el lugar << gs_posicion_nivel_estado_ingresos_per_capita_porcentaje >> a nivel
-estatal con mayor porcentaje de ingresos propios. Durante
-<< gs_anio_anterior_porcentaje_ingresos_per_capita >>, dicho porcentaje tuvo un valor de
-<< gs_anio_anterior_porcentaje_ingresos_propios_respecto_total >>\% y lo ubicó en el lugar
-<< gs_anio_anterior_posicion_nivel_estado_ingresos_per_capita >>.
+En << gs_anio_efipem >> el municipio de << gs_municipio_mayor_ingresos_propios_region >> fue el que registró el mayor porcentaje de ingresos propios respecto a su total de ingresos dentro de los municipios de la región << gs_region_nombre >> con un << gs_porc_mayor_ingresos_propios_region >>\%. En contraparte, el municipio con el menor porcentaje de ingresos propios dentro de la región fue << gs_municipio_menor_ingresos_propios_region >> con un << gs_porc_menor_ingresos_propios_region >>\%.
 
-Los ingresos per cápita en << gs_anio_efipem >> tuvieron un valor de
-<< gs_valor_ingresos_per_capita >> pesos, ubicando a la región << nombre_region >> en el lugar
-<< gs_posicion_estatal_ingreso_per_capita >>. Los ingresos per cápita en
-<< gs_anio_anterior_ingreso_per_capita >> tuvieron un valor de
-<< gs_anio_anterior_valor_ingreso_per_capita >> pesos y con esta cifra el municipio ocupó el
-lugar << gs_posicion_anio_anterior_ingreso_percapita >>.
+Dentro de los municipios de la región, el municipio con el mayor nivel de ingresos per cápita en << gs_anio_efipem >> fue << gs_municipio_mayor_ingresos_per_capita_region >>, mientras que el de menor nivel fue << gs_municipio_menor_ingresos_per_capita_region >>.
 
 \setlength{\tabcolsep}{3pt}
 \footnotesize
@@ -139,7 +113,7 @@ lugar << gs_posicion_anio_anterior_ingreso_percapita >>.
                   >{\raggedleft\arraybackslash}m{\dimexpr0.12\linewidth - 2\tabcolsep\relax}
                   >{\raggedleft\arraybackslash}m{\dimexpr0.08\linewidth - 2\tabcolsep\relax}}
 
-\caption{\textbf{Porcentaje de ingresos propios e ingresos per cápita por municipio en la región << nombre_region >>} \\
+\caption{\textbf{Porcentaje de ingresos propios e ingresos per cápita por municipio en la región << gs_region_nombre >>} \\
 << gs_anio_anterior_efipem >> y << gs_anio_efipem >>}
 \label{cuadro_ingresos_propios_per_capita} \\
 
@@ -152,10 +126,10 @@ lugar << gs_posicion_anio_anterior_ingreso_percapita >>.
 \multicolumn{2}{>{\centering\arraybackslash}m{\dimexpr0.20\linewidth - 2\tabcolsep\relax}}{\cellcolor{gray!30}\textbf{\scriptsize Ingresos per cápita << gs_anio_efipem >>}} \\
 \rowcolor{gray!30}
 \thh{0.08}{\scriptsize Clave} & \thh{0.12}{\scriptsize Municipio} &
-\thhl{0.12}{\scriptsize Porcentaje} & \thhl{0.08}{\scriptsize Lugar} &
-\thhl{0.12}{\scriptsize Porcentaje} & \thhl{0.08}{\scriptsize Lugar} &
-\thhl{0.12}{\scriptsize Pesos} & \thhl{0.08}{\scriptsize Lugar} &
-\thhl{0.12}{\scriptsize Pesos} & \thhl{0.08}{\scriptsize Lugar} \\
+\thhl{0.12}{\scriptsize Valor municipal} & \thhl{0.08}{\scriptsize Lugar estatal} &
+\thhl{0.12}{\scriptsize Valor municipal} & \thhl{0.08}{\scriptsize Lugar estatal} &
+\thhl{0.12}{\scriptsize Valor municipal} & \thhl{0.08}{\scriptsize Lugar estatal} &
+\thhl{0.12}{\scriptsize Valor municipal} & \thhl{0.08}{\scriptsize Lugar estatal} \\
 \hline
 \endfirsthead
 
@@ -163,10 +137,10 @@ lugar << gs_posicion_anio_anterior_ingreso_percapita >>.
 \hline
 \rowcolor{gray!30}
 \thh{0.08}{\scriptsize Clave} & \thh{0.12}{\scriptsize Municipio} &
-\thhl{0.12}{\scriptsize Porcentaje} & \thhl{0.08}{\scriptsize Lugar} &
-\thhl{0.12}{\scriptsize Porcentaje} & \thhl{0.08}{\scriptsize Lugar} &
-\thhl{0.12}{\scriptsize Pesos} & \thhl{0.08}{\scriptsize Lugar} &
-\thhl{0.12}{\scriptsize Pesos} & \thhl{0.08}{\scriptsize Lugar} \\
+\thhl{0.12}{\scriptsize Valor municipal} & \thhl{0.08}{\scriptsize Lugar estatal} &
+\thhl{0.12}{\scriptsize Valor municipal} & \thhl{0.08}{\scriptsize Lugar estatal} &
+\thhl{0.12}{\scriptsize Valor municipal} & \thhl{0.08}{\scriptsize Lugar estatal} &
+\thhl{0.12}{\scriptsize Valor municipal} & \thhl{0.08}{\scriptsize Lugar estatal} \\
 \hline
 \endhead
 
@@ -179,84 +153,62 @@ lugar << gs_posicion_anio_anterior_ingreso_percapita >>.
 Nota: & El lugar se refiere a la posición que ocupa el municipio a nivel estatal.\\
 & El porcentaje refleja la relación entre los ingresos propios y los ingresos totales del municipio.\\
 & Los ingresos per cápita se calculan respecto al total de ingresos del municipio.\\
-<% if gs_tabla_ingresos_tiene_na %>ND: & No disponible.\\<% endif %>
-Fuente: & IIEG, con base en   INEGI. Estadística de Finanzas Públicas Estatales y Municipales,
-<< gs_anio_anterior_efipem >> y << gs_anio_efipem >>.\\
-& \phantom{IIEG con base en} CONAPO. Reconstrucción y proyecciones de la población de los municipios  \\  &  \phantom{IIEG con base en} de México 1990-2040
-(actualizada en mayo de 2024).}
+Fuente: & IIEG con base en INEGI. Estadística de Finanzas Públicas Estatales y Municipales, << gs_anio_anterior_efipem >> y << gs_anio_efipem >>.\\
+& CONAPO. Reconstrucción y proyecciones de la población de los municipios de México 1990--2040.}
 \endlastfoot
 
 <% for row in gs_tabla_ingresos %>
-<% if row.es_objetivo %>\rowcolor{filaResaltada}<% endif %>
-<% if row.es_objetivo %>\thdr{<< row.clave >>}<% else %><< row.clave >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.municipio >>}<% else %><< row.municipio >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pct_ing_ant >>}<% else %><< row.pct_ing_ant >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pos_ing_ant >>}<% else %><< row.pos_ing_ant >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pct_ing_act >>}<% else %><< row.pct_ing_act >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pos_ing_act >>}<% else %><< row.pos_ing_act >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pc_ant >>}<% else %><< row.pc_ant >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pos_pc_ant >>}<% else %><< row.pos_pc_ant >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pc_act >>}<% else %><< row.pc_act >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.pos_pc_act >>}<% else %><< row.pos_pc_act >><% endif %> \\
+<< row.clave >> & << row.municipio >> & << row.pct_ing_ant >> & << row.pos_ing_ant >> & << row.pct_ing_act >> & << row.pos_ing_act >> & << row.pc_ant >> & << row.pos_pc_ant >> & << row.pc_act >> & << row.pos_pc_act >> \\
 \hline
 <% endfor %>
 
 \end{longtable}
 \normalsize
-<% endif %>
 
 \newpage
 
 \subsection{Delitos del fuero común}
 
-En cuestión de seguridad, en << gs_anio_acumulado_seguridad >> el municipio registró
-una tasa de << gs_tasa_delitos >> por carpetas de investigación por delitos del fuero común por cada cien mil habitantes, ubicándose en
-el lugar << gs_posicion_estado_delitos >> a nivel estatal, donde el municipio con menor tasa ocupa el primer lugar.
-En << gs_anio_anterior_acumulado_seguridad >> el municipio tenía una
-tasa de << gs_tasa_delitos_anio_anterior >> carpetas de investigación por cada cien mil habitantes y se
-encontraba en el lugar << gs_posicion_estatal_delitos_anio_anterior >>.
+En cuestión de seguridad, la región en su conjunto presentó en << gs_anio_seguridad >> una tasa de << gs_tasa_delitos_regional >> delitos por cada cien mil habitantes, lo que representó una variación del << gs_variacion_porc_tasa_regional >>\% con respecto a la estimada para << gs_anio_anterior_seguridad >>.
 
-De << gs_anio_pasado_seguridad >> a << gs_anio_seguridad >> el municipio presentó
-una variación porcentual del << gs_variacion_porcentual_seguridad >> \%, siendo el
-lugar\footnote{El primer lugar es el municipio con mayor decremento en la tasa.}
-<< gs_posicion_variacion_seguridad >> a nivel estatal en esta variación.
+Dentro de la región << gs_region_nombre >> en << gs_anio_seguridad >> el municipio de << gs_municipio_mayor_tasa_delitos >> fue el que registró la mayor tasa de delitos por cada cien mil habitantes, ubicándose en el lugar << gs_lugar_estatal_mayor_tasa >> a nivel estatal. En contraparte el municipio con la menor tasa fue << gs_municipio_menor_tasa_delitos >> con una tasa de << gs_tasa_municipio_menor >>, ubicándose en el lugar << gs_lugar_estatal_menor_tasa >> a nivel estatal.
 
 \setlength{\tabcolsep}{3pt}
 \footnotesize
 \begin{longtable}{>{\raggedleft\arraybackslash}m{\dimexpr0.08\linewidth - 2\tabcolsep\relax}
-                  >{\raggedright\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.13\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.13\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.13\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.13\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.13\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.13\linewidth - 2\tabcolsep\relax}}
+                  >{\raggedright\arraybackslash}m{\dimexpr0.16\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.11\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.11\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.15\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.11\linewidth - 2\tabcolsep\relax}}
 
-\caption{\textbf{Tasa de carpetas de investigación de delitos del fuero común por cada 100\,000 habitantes por municipio en la región << nombre_region >>} \\
-<< gs_anio_anterior_acumulado_seguridad >> y << gs_anio_acumulado_seguridad >>}
+\caption{\textbf{Carpetas de investigación por delitos de fuero común por cada 1\,000 habitantes por municipios de la región << gs_region_nombre >>} \\
+<< gs_anio_anterior_seguridad >> y << gs_anio_seguridad >>}
 \label{cuadro_delitos_fuero_comun} \\
 
 \hline
 \rowcolor{gray!30}
 & &
-\multicolumn{2}{>{\centering\arraybackslash}m{\dimexpr0.26\linewidth - 2\tabcolsep\relax}}{\cellcolor{gray!30}\textbf{<< gs_anio_anterior_acumulado_seguridad >>}} &
-\multicolumn{2}{>{\centering\arraybackslash}m{\dimexpr0.26\linewidth - 2\tabcolsep\relax}}{\cellcolor{gray!30}\textbf{<< gs_anio_acumulado_seguridad >>}} &
-\multicolumn{2}{>{\centering\arraybackslash}m{\dimexpr0.26\linewidth - 2\tabcolsep\relax}}{\cellcolor{gray!30}\textbf{Variación de la tasa}} \\
+\multicolumn{2}{>{\centering\arraybackslash}m{\dimexpr0.25\linewidth - 2\tabcolsep\relax}}{\cellcolor{gray!30}\textbf{\scriptsize << gs_anio_anterior_seguridad >>}} &
+\multicolumn{2}{>{\centering\arraybackslash}m{\dimexpr0.25\linewidth - 2\tabcolsep\relax}}{\cellcolor{gray!30}\textbf{\scriptsize << gs_anio_seguridad >>}} &
+\multicolumn{2}{>{\centering\arraybackslash}m{\dimexpr0.26\linewidth - 2\tabcolsep\relax}}{\cellcolor{gray!30}\textbf{\scriptsize Variación porcentual}} \\
 \rowcolor{gray!30}
-\thh{0.08}{Clave} & \thh{0.14}{Municipio} &
-\thhl{0.13}{Tasa} & \thhl{0.13}{Lugar} &
-\thhl{0.13}{Tasa} & \thhl{0.13}{Lugar} &
-\thhl{0.13}{Porcentaje} & \thhl{0.13}{Lugar} \\
+\thh{0.08}{\scriptsize Clave} & \thh{0.16}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize Valor municipal} & \thhl{0.11}{\scriptsize Lugar estatal} &
+\thhl{0.14}{\scriptsize Valor municipal} & \thhl{0.11}{\scriptsize Lugar estatal} &
+\thhl{0.15}{\scriptsize Valor municipal} & \thhl{0.11}{\scriptsize Lugar estatal} \\
 \hline
 \endfirsthead
 
 \multicolumn{8}{l}{\small\textbf{(continuación)}} \\
 \hline
 \rowcolor{gray!30}
-\thh{0.08}{Clave} & \thh{0.14}{Municipio} &
-\thhl{0.13}{Tasa} & \thhl{0.13}{Lugar} &
-\thhl{0.13}{Tasa} & \thhl{0.13}{Lugar} &
-\thhl{0.13}{Porcentaje} & \thhl{0.13}{Lugar} \\
+\thh{0.08}{\scriptsize Clave} & \thh{0.16}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize Valor municipal} & \thhl{0.11}{\scriptsize Lugar estatal} &
+\thhl{0.14}{\scriptsize Valor municipal} & \thhl{0.11}{\scriptsize Lugar estatal} &
+\thhl{0.15}{\scriptsize Valor municipal} & \thhl{0.11}{\scriptsize Lugar estatal} \\
 \hline
 \endhead
 
@@ -265,45 +217,212 @@ lugar\footnote{El primer lugar es el municipio con mayor decremento en la tasa.}
 \endfoot
 
 \hline
-\tablefooterrow{8}{Fuente:  IIEG, con base en & SESNSP. Base de Delitos del Fuero Común,
-<< gs_anio_anterior_acumulado_seguridad >> y << gs_anio_acumulado_seguridad >>.\\
-& CONAPO. Reconstrucción y proyecciones de la población de los municipios  \\ &  de
-México 1990-2040
-(actualizada en mayo de 2024).}
+\tablefooterrow{8}{Fuente: & IIEG con base en SESNSP. Base de Delitos del Fuero Común, << gs_anio_anterior_seguridad >> y << gs_anio_seguridad >>.\\
+& CONAPO. Reconstrucción y proyecciones de la población de los municipios de México 1990--2040.}
 \endlastfoot
 
 <% for row in gs_tabla_delitos %>
-<% if row.es_objetivo %>\rowcolor{filaResaltada}<% endif %>
-<% if row.es_objetivo %>\thdr{<< row.clave >>}<% else %><< row.clave >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.municipio >>}<% else %><< row.municipio >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.valor_anterior >>}<% else %><< row.valor_anterior >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.lugar_anterior >>}<% else %><< row.lugar_anterior >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.valor_actual >>}<% else %><< row.valor_actual >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.lugar_actual >>}<% else %><< row.lugar_actual >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.variacion >>}<% else %><< row.variacion >><% endif %> &
-<% if row.es_objetivo %>\thdr{<< row.lugar_variacion >>}<% else %><< row.lugar_variacion >><% endif %> \\
+<< row.clave >> & << row.municipio >> & << row.valor_anterior >> & << row.lugar_anterior >> & << row.valor_actual >> & << row.lugar_actual >> & << row.variacion >> & << row.lugar_variacion >> \\
 \hline
 <% endfor %>
 
 \end{longtable}
 \normalsize
-\newpage
 
-<< gs_texto_carpetas_investigacion >>
+\vspace{0.5cm}
 
+Durante el periodo de << gs_periodo_carpetas_inicio >> a << gs_periodo_carpetas_fin >>, se abrieron un total de << gs_carpetas_region_periodo >> carpetas de investigación en la región << gs_region_nombre >>.
+
+\vspace{0.3cm}
 << gs_grafica_carpetas_de_investigacion_por_mes >>
 
+\newpage
 
-<< gs_texto_bienes_juridicos_afectados >>
+A continuación se presenta el cuadro de carpetas de investigación registradas en los municipios de la región << gs_region_nombre >> por delitos de robo desagregados por subtipos de robo.
 
-<% if gs_grafica_distribucion_porcentual_bienes_juridicos_afectados %>
-<< gs_grafica_distribucion_porcentual_bienes_juridicos_afectados >>
-<% endif %>
+En << gs_anio_seguridad >> la región << gs_region_nombre >> registró << gs_robos_total_region >> carpetas de investigación por delitos de robo, lo que representó el << gs_porc_robos_region_entidad >>\% del total de los robos registrados en la entidad. Dentro de la región el subtipo de robo que registró más carpetas de investigación fue el de << gs_subtipo_robo_mayor_1 >> con << gs_subtipo_robo_mayor_1_total >>, seguido del subtipo << gs_subtipo_robo_mayor_2 >> con << gs_subtipo_robo_mayor_2_total >> y << gs_subtipo_robo_mayor_3 >> con << gs_subtipo_robo_mayor_3_total >>.
+
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{longtable}{>{\raggedleft\arraybackslash}m{\dimexpr0.08\linewidth - 2\tabcolsep\relax}
+                  >{\raggedright\arraybackslash}m{\dimexpr0.22\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}}
+
+\caption{\textbf{Carpetas de investigación por delitos de robo según subtipo en los municipios de la región << gs_region_nombre >> (1a. parte)} \\
+<< gs_anio_seguridad >>}
+\label{cuadro_robos_subtipo_p1} \\
+
+\hline
+\rowcolor{gray!30}
+\thh{0.08}{\scriptsize Clave} &
+\thh{0.22}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize Robo a casa\linebreak habitación} &
+\thhl{0.14}{\scriptsize Robo de vehículo\linebreak automotor} &
+\thhl{0.14}{\scriptsize Robo a\linebreak transeúnte} &
+\thhl{0.14}{\scriptsize Robo en\linebreak transporte} &
+\thhl{0.14}{\scriptsize Robo a\linebreak negocio} \\
+\hline
+\endfirsthead
+
+\multicolumn{7}{l}{\small\textbf{(continuación)}} \\
+\hline
+\rowcolor{gray!30}
+\thh{0.08}{\scriptsize Clave} &
+\thh{0.22}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize Robo a casa\linebreak habitación} &
+\thhl{0.14}{\scriptsize Robo de vehículo\linebreak automotor} &
+\thhl{0.14}{\scriptsize Robo a\linebreak transeúnte} &
+\thhl{0.14}{\scriptsize Robo en\linebreak transporte} &
+\thhl{0.14}{\scriptsize Robo a\linebreak negocio} \\
+\hline
+\endhead
+
+\hline
+\multicolumn{7}{r}{\small\textbf{(continúa)}} \\
+\endfoot
+
+\hline
+\endlastfoot
+
+\rowcolor{filaResaltada}
+\thdr{--} & \thdr{Total regional} & \thdr{<< gs_robos_total_casa >>} & \thdr{<< gs_robos_total_vehiculo >>} & \thdr{<< gs_robos_total_transeunte >>} & \thdr{<< gs_robos_total_transporte >>} & \thdr{<< gs_robos_total_negocio >>} \\ \hline
+
+<% for row in gs_tabla_robos_p1 %>
+<< row.clave >> & << row.municipio >> & << row.robo_casa >> & << row.robo_vehiculo >> & << row.robo_transeunte >> & << row.robo_transporte >> & << row.robo_negocio >> \\ \hline
+<% endfor %>
+
+\end{longtable}
+\normalsize
+
+\vspace{0.5cm}
+
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{longtable}{>{\raggedleft\arraybackslash}m{\dimexpr0.08\linewidth - 2\tabcolsep\relax}
+                  >{\raggedright\arraybackslash}m{\dimexpr0.22\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}}
+
+\caption{\textbf{Carpetas de investigación por delitos de robo según subtipo en los municipios de la región << gs_region_nombre >> (2a. parte)} \\
+<< gs_anio_seguridad >>}
+\label{cuadro_robos_subtipo_p2} \\
+
+\hline
+\rowcolor{gray!30}
+\thh{0.08}{\scriptsize Clave} &
+\thh{0.22}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize Robo de\linebreak autopartes} &
+\thhl{0.14}{\scriptsize Robo a\linebreak transportista} &
+\thhl{0.14}{\scriptsize Robo a inst.\linebreak bancaria} &
+\thhl{0.14}{\scriptsize Robo de\linebreak ganado} &
+\thhl{0.14}{\scriptsize Otros\linebreak robos} \\
+\hline
+\endfirsthead
+
+\multicolumn{7}{l}{\small\textbf{(continuación)}} \\
+\hline
+\rowcolor{gray!30}
+\thh{0.08}{\scriptsize Clave} &
+\thh{0.22}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize Robo de\linebreak autopartes} &
+\thhl{0.14}{\scriptsize Robo a\linebreak transportista} &
+\thhl{0.14}{\scriptsize Robo a inst.\linebreak bancaria} &
+\thhl{0.14}{\scriptsize Robo de\linebreak ganado} &
+\thhl{0.14}{\scriptsize Otros\linebreak robos} \\
+\hline
+\endhead
+
+\hline
+\multicolumn{7}{r}{\small\textbf{(continúa)}} \\
+\endfoot
+
+\hline
+\tablefooterrow{7}{Nota: & Robo a transeúnte incluye las categorías de robo a transeúnte en vía pública y robo a transeúnte en espacio abierto al público. Robo en transporte incluye las categorías de robo en transporte público individual, público colectivo e individual.\\
+Fuente: & SESNSP. Base de Incidencia delictiva, << gs_anio_seguridad >>.}
+\endlastfoot
+
+\rowcolor{filaResaltada}
+\thdr{--} & \thdr{Total regional} & \thdr{<< gs_robos_total_autopartes >>} & \thdr{<< gs_robos_total_transportista >>} & \thdr{<< gs_robos_total_bancaria >>} & \thdr{<< gs_robos_total_ganado >>} & \thdr{<< gs_robos_total_otros >>} \\ \hline
+
+<% for row in gs_tabla_robos_p2 %>
+<< row.clave >> & << row.municipio >> & << row.robo_autopartes >> & << row.robo_transportista >> & << row.robo_banco >> & << row.robo_ganado >> & << row.robo_otros >> \\ \hline
+<% endfor %>
+
+\end{longtable}
+\normalsize
 
 \newpage
 
-<< gs_texto_principales_delitos >>
+A continuación se presenta información relativa a las carpetas de investigación registradas en los municipios de la región << gs_region_nombre >> para seis delitos seleccionados que atentan contra la vida y la integridad corporal y contra la libertad y la seguridad sexual.
 
-<% if gs_grafica_carpetas_cinco_principales_delitos %>
-<< gs_grafica_carpetas_cinco_principales_delitos >>
-<% endif %>
+Dentro de la región << gs_region_nombre >> en << gs_anio_seguridad >> se registraron << gs_homicidios_region >> carpetas de investigación por homicidio doloso, lo que representó el << gs_porc_homicidios_region_estatal >>\% del total estatal. En el caso de los feminicidios, estas fueron << gs_feminicidios_region >> lo que representó el << gs_porc_feminicidios_region_estatal >>\% de las carpetas de investigación registradas en la entidad para este delito.
+
+En el caso de las carpetas de investigación por lesiones y violencia familiar, en la región se registraron << gs_lesiones_region >> y << gs_violencia_familiar_region >> respectivamente, representando el << gs_porc_lesiones_region_estatal >>\% y << gs_porc_violencia_familiar_region_estatal >>\% del total estatal en cada caso.
+
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{longtable}{>{\raggedleft\arraybackslash}m{\dimexpr0.08\linewidth - 2\tabcolsep\relax}
+                  >{\raggedright\arraybackslash}m{\dimexpr0.20\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.12\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.12\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.12\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.12\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.12\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.12\linewidth - 2\tabcolsep\relax}}
+
+\caption{\textbf{Carpetas de investigación por delitos seleccionados en municipios de la región << gs_region_nombre >>} \\
+<< gs_anio_seguridad >>}
+\label{cuadro_delitos_seleccionados} \\
+
+\hline
+\rowcolor{gray!30}
+\thh{0.08}{\scriptsize Clave} &
+\thh{0.20}{\scriptsize Municipio} &
+\thhl{0.12}{\scriptsize Homicidio doloso} &
+\thhl{0.12}{\scriptsize Feminicidio} &
+\thhl{0.12}{\scriptsize Lesiones} &
+\thhl{0.12}{\scriptsize Violencia familiar} &
+\thhl{0.12}{\scriptsize Violación} &
+\thhl{0.12}{\scriptsize Abuso y acoso sexual} \\
+\hline
+\endfirsthead
+
+\multicolumn{8}{l}{\small\textbf{(continuación)}} \\
+\hline
+\rowcolor{gray!30}
+\thh{0.08}{\scriptsize Clave} &
+\thh{0.20}{\scriptsize Municipio} &
+\thhl{0.12}{\scriptsize Homicidio doloso} &
+\thhl{0.12}{\scriptsize Feminicidio} &
+\thhl{0.12}{\scriptsize Lesiones} &
+\thhl{0.12}{\scriptsize Violencia familiar} &
+\thhl{0.12}{\scriptsize Violación} &
+\thhl{0.12}{\scriptsize Abuso y acoso sexual} \\
+\hline
+\endhead
+
+\hline
+\multicolumn{8}{r}{\small\textbf{(continúa)}} \\
+\endfoot
+
+\hline
+\tablefooterrow{8}{Nota: & Violación incluye violación simple y violación equiparada. Abuso y acoso sexual incluye la sumatoria de ambos tipos de delito.\\
+Fuente: & SESNSP. Base de Incidencia delictiva, << gs_anio_seguridad >>.}
+\endlastfoot
+
+\rowcolor{filaResaltada}
+\thdr{--} & \thdr{Total regional} & \thdr{<< gs_delitos_total_homicidio >>} & \thdr{<< gs_delitos_total_feminicidio >>} & \thdr{<< gs_delitos_total_lesiones >>} & \thdr{<< gs_delitos_total_violencia >>} & \thdr{<< gs_delitos_total_violacion >>} & \thdr{<< gs_delitos_total_abuso >>} \\ \hline
+
+<% for row in gs_tabla_delitos_seleccionados %>
+<< row.clave >> & << row.municipio >> & << row.homicidio >> & << row.feminicidio >> & << row.lesiones >> & << row.violencia >> & << row.violacion >> & << row.abuso >> \\ \hline
+<% endfor %>
+
+\end{longtable}
+\normalsize
