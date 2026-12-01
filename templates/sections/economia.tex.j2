@@ -10,7 +10,7 @@
 \begin{center}
   {\color{colorSeccion}\garetextrabold\fontsize{36}{40}\selectfont Economía}\\[1.4cm]
   {\color{colorTexto}\garetmedium\fontsize{14}{18}\selectfont
-   \addfontfeature{LetterSpace=22.0}\MakeUppercase{Región << nombre_region >>}}\\[3.6cm]
+   \addfontfeature{LetterSpace=22.0}\MakeUppercase{<< ec_region_nombre >>}}\\[3.6cm]
   {\color{colorTexto}\garetextrabold\fontsize{16}{20}\selectfont
    \addfontfeature{LetterSpace=22.0}AGOSTO 2026}
 \end{center}
@@ -19,17 +19,7 @@
 
 \subsection{Número de empresas}
 
-Conforme a la actualización de << ec_mes_denue_numero_empresas >> de << ec_anio_denue >>
-del Directorio Estadístico Nacional de Unidades Económicas (DENUE) de INEGI, la región << nombre_region >> contaba en << ec_anio_pasado_denue >> con
-<< ec_unidades_economicas >> unidades económicas, lo que representó el
-<< ec_porcentaje_unidades_economicas >>  del total de unidades económicas a nivel estatal,
-ocupando el lugar << ec_posicion_municipio_establecimientos >> a nivel estatal en número de establecimientos.
-
-El sector con mayor número de unidades económicas en el municipio fue
-el de << ec_sector_mayor_unidades >>, representando el << ec_porcentaje_sector_mayor_unidades >>
-del total de las unidades económicas en el municipio, seguido del sector de
-<< ec_sector_segundo_unidades >> con el << ec_porcentaje_sector_segundo_unidades >>, y el
-sector de << ec_sector_tercer_unidades >> con el << ec_porcentaje_sector_tercer_unidades >>.
+Conforme a la actualización de mayo de << ec_anio_denue >> del Directorio Estadístico Nacional de Unidades Económicas (DENUE) del INEGI, la región << ec_region_nombre >> contaba en << ec_anio_pasado_denue >> con << ec_numero_ue_region >> unidades económicas, lo que representó el << ec_porc_ue_region >>\% del total de unidades económicas a nivel estatal, ocupando el lugar << ec_rank_ue_region >> dentro de las regiones del estado. El sector con mayor número de unidades económicas en la región fue el de << ec_sector_mayor >>, representando el << ec_porc_sector_mayor_region >>\% del total de las unidades económicas en la región, seguido del sector << ec_sector_segundo >> con el << ec_porc_sector_segundo_region >>\%, y el sector << ec_sector_tercero >> con el << ec_porc_sector_tercero_region >>\%.
 
 \setlength{\tabcolsep}{3pt}
 \footnotesize
@@ -44,9 +34,9 @@ sector de << ec_sector_tercer_unidades >> con el << ec_porcentaje_sector_tercer_
                   >{\raggedleft\arraybackslash}m{\dimexpr0.12\linewidth - 2\tabcolsep\relax}
                   >{\raggedleft\arraybackslash}m{\dimexpr0.12\linewidth - 2\tabcolsep\relax}}
 
-\caption{\textbf{Cantidad de unidades económicas por sector y según composición en la región << nombre_region >>} \\
+\caption{\textbf{Cantidad de unidades económicas por sector y según composición en la región << ec_region_nombre >>} \\
 << ec_anio_pasado_denue >>}
-\label{tabla_denue} \\
+\label{tabla_denue_sectores} \\
 
 \hline
 \rowcolor{gray!30}
@@ -84,7 +74,7 @@ sector de << ec_sector_tercer_unidades >> con el << ec_porcentaje_sector_tercer_
 \endfoot
 
 \hline
-\tablefooterrow{10}{Fuente: & INEGI. Directorio Estadístico Nacional de Unidades Económicas, << ec_mes_denue_numero_empresas >> << ec_anio_denue >>.}
+\tablefooterrow{10}{Fuente: & INEGI. Directorio Estadístico Nacional de Unidades Económicas, mayo << ec_anio_denue >>.}
 \endlastfoot
 
 \rowcolor{filaResaltada}
@@ -99,20 +89,86 @@ sector de << ec_sector_tercer_unidades >> con el << ec_porcentaje_sector_tercer_
 \end{longtable}
 \normalsize
 
+\vspace{0.5cm}
+
+Dentro de la región << ec_region_nombre >> el municipio con mayor número de unidades económicas es << ec_municipio_mayor_ue >> con << ec_ue_municipio_mayor >>, que representan el << ec_porc_municipio_mayor_ue >>\% del total de las unidades económicas de la región.
+
+\vspace{0.5cm}
+
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}m{\dimexpr0.20\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.08\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.08\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.08\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.08\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.08\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.08\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.08\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.12\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.12\linewidth - 2\tabcolsep\relax}}
+
+\caption{\textbf{Cantidad de unidades económicas por municipio y composición en la región << ec_region_nombre >>} \\
+<< ec_anio_pasado_denue >>}
+\label{tabla_denue_municipios} \\
+
+\hline
+\rowcolor{gray!30}
+\thh{0.20}{\scriptsize Municipio} &
+\thhl{0.08}{\scriptsize 0 a 5 personas} &
+\thhl{0.08}{\scriptsize 6 a 10 personas} &
+\thhl{0.08}{\scriptsize 11 a 30 personas} &
+\thhl{0.08}{\scriptsize 31 a 50 personas} &
+\thhl{0.08}{\scriptsize 51 a 100 personas} &
+\thhl{0.08}{\scriptsize 101 a 250 personas} &
+\thhl{0.08}{\scriptsize 251 y más} &
+\thhl{0.12}{\scriptsize Total de unidades económicas} &
+\thhl{0.12}{\scriptsize Total de unidades económicas (\%)} \\
+\hline
+\endfirsthead
+
+\multicolumn{10}{l}{\small\textbf{(continuación)}} \\
+\hline
+\rowcolor{gray!30}
+\thh{0.20}{\scriptsize Municipio} &
+\thhl{0.08}{\scriptsize 0 a 5 personas} &
+\thhl{0.08}{\scriptsize 6 a 10 personas} &
+\thhl{0.08}{\scriptsize 11 a 30 personas} &
+\thhl{0.08}{\scriptsize 31 a 50 personas} &
+\thhl{0.08}{\scriptsize 51 a 100 personas} &
+\thhl{0.08}{\scriptsize 101 a 250 personas} &
+\thhl{0.08}{\scriptsize 251 y más} &
+\thhl{0.12}{\scriptsize Total de unidades económicas} &
+\thhl{0.12}{\scriptsize Total de unidades económicas (\%)} \\
+\hline
+\endhead
+
+\hline
+\multicolumn{10}{r}{\small\textbf{(continúa)}} \\
+\endfoot
+
+\hline
+\tablefooterrow{10}{Fuente: & INEGI. Directorio Estadístico Nacional de Unidades Económicas, mayo << ec_anio_denue >>.}
+\endlastfoot
+
+\rowcolor{filaResaltada}
+\thdr{Total regional} & \thdr{<< ec_denue_total_r0a5 >>} & \thdr{<< ec_denue_total_r6a10 >>} & \thdr{<< ec_denue_total_r11a30 >>} & \thdr{<< ec_denue_total_r31a50 >>} & \thdr{<< ec_denue_total_r51a100 >>} & \thdr{<< ec_denue_total_r101a250 >>} & \thdr{<< ec_denue_total_r251mas >>} & \thdr{<< ec_unidades_economicas >>} & \thdr{100.00} \\
+\hline
+
+<% for fila in ec_tabla_denue_municipios %>
+<< fila.municipio >> & << fila.r0a5 >> & << fila.r6a10 >> & << fila.r11a30 >> & << fila.r31a50 >> & << fila.r51a100 >> & << fila.r101a250 >> & << fila.r251mas >> & << fila.total >> & << fila.pct_total >> \\
+\hline
+<% endfor %>
+
+\end{longtable}
+\normalsize
+
 \newpage
 \subsection{Valor agregado censal bruto}
 
-El Valor Agregado Censal Bruto (VACB) es el valor de la producción añadido durante el proceso de trabajo.
-Se calcula restando el consumo intermedio (el dinero gastado en los bienes y servicios necesarios para operar) de la producción bruta total.
+El Valor Agregado Censal Bruto (VACB) es el valor de la producción añadido durante el proceso de trabajo. Se calcula restando el consumo intermedio (el dinero gastado en los bienes y servicios necesarios para operar) de la producción bruta total.
 
-Conforme a la información de los Censos económicos de << ec_anio_publicacion_ce_anterior >> y de
-<< ec_anio_publicacion_ce >>\footnote{Los Censos Económicos de << ec_anio_publicacion_ce_anterior >> y
-<< ec_anio_publicacion_ce >>, presentan información del valor agregado censal bruto relativo a
-un año anterior al año del censo.} que publicó el INEGI, el valor agregado censal bruto de
-La región << nombre_region >> registró una variación real de << ec_variacion_valor_agregado_censal >>
-de << ec_anio_ce_anterior >> a << ec_anio_ce >>.
-<< ec_texto_subsectores_vacb >>
-<< ec_texto_mayor_crecimiento_vacb >>
+Conforme a la información de los Censos Económicos de << ec_anio_publicacion_ce_anterior >> y de << ec_anio_publicacion_ce >>\footnote{Los Censos Económicos de << ec_anio_publicacion_ce_anterior >> y << ec_anio_publicacion_ce >>, presentan información del valor agregado censal bruto relativo a un año anterior al año del censo.} que publicó el INEGI, el valor agregado censal bruto de la región << ec_region_nombre >> registró una variación real del << ec_variacion_porc_vacb_region >>\% de << ec_anio_ce_anterior >> a << ec_anio_ce >>. En << ec_anio_ce >> los tres subsectores más importantes en la generación de valor agregado censal bruto en la región fueron << ec_subsector_vacb_1 >>, << ec_subsector_vacb_2 >> y << ec_subsector_vacb_3 >> que generaron en conjunto << ec_monto_suma_3_subsectores >> pesos que representaron el << ec_porc_suma_3_subsectores >>\% del total del valor agregado censal bruto registrado en << ec_anio_ce >> en la región. El subsector de << ec_subsector_mayor_crecimiento >> fue el que registró el mayor crecimiento real pasando de << ec_valor_anterior_subsector_crecimiento >> pesos en << ec_anio_ce_anterior >> a << ec_valor_actual_subsector_crecimiento >> pesos en << ec_anio_ce >>, representando una variación del << ec_variacion_porc_subsector_crecimiento >>\% durante dicho periodo.
 
 \newpage
 
@@ -125,30 +181,30 @@ de << ec_anio_ce_anterior >> a << ec_anio_ce >>.
                   >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
                   >{\raggedleft\arraybackslash}m{\dimexpr0.13\linewidth - 2\tabcolsep\relax}}
 
-\caption{\textbf{Subsectores con mayor valor agregado censal bruto (VACB) en la región << nombre_region >>} \\
+\caption{\textbf{Subsectores con mayor valor agregado censal bruto (VACB) en la región << ec_region_nombre >>} \\
 << ec_anio_ce_anterior >> y << ec_anio_ce >>}
-\label{tabla_vacb} \\
+\label{tabla_vacb_subsectores} \\
 
 \hline
 \rowcolor{gray!30}
-\thh{0.37}{Subsector} &
-\thhl{0.12}{<< ec_anio_ce_anterior >> (millones de pesos)} &
-\thhl{0.12}{<< ec_anio_ce >> nominal (millones de pesos)} &
-\thhl{0.12}{<< ec_anio_ce >> real (millones de pesos)} &
-\thhl{0.14}{Distribución (\%)\linebreak << ec_anio_ce >>} &
-\thhl{0.13}{Variación real (\%)\linebreak << ec_anio_ce_anterior >>--<< ec_anio_ce >>} \\
+\thh{0.37}{\scriptsize Subsector} &
+\thhl{0.12}{\scriptsize << ec_anio_ce_anterior >>\linebreak (millones de pesos)} &
+\thhl{0.12}{\scriptsize << ec_anio_ce >> nominal\linebreak (millones de pesos)} &
+\thhl{0.12}{\scriptsize << ec_anio_ce >> real\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize Distribución (\%)\linebreak << ec_anio_ce >>} &
+\thhl{0.13}{\scriptsize Variación real (\%)\linebreak << ec_anio_ce_anterior >>--<< ec_anio_ce >>} \\
 \hline
 \endfirsthead
 
 \multicolumn{6}{l}{\small\textbf{(continuación)}} \\
 \hline
 \rowcolor{gray!30}
-\thh{0.37}{Subsector} &
-\thhl{0.12}{<< ec_anio_ce_anterior >> (millones de pesos)} &
-\thhl{0.12}{<< ec_anio_ce >> nominal (millones de pesos)} &
-\thhl{0.12}{<< ec_anio_ce >> real (millones de pesos)} &
-\thhl{0.14}{Distribución (\%)\linebreak << ec_anio_ce >>} &
-\thhl{0.13}{Variación real (\%)\linebreak << ec_anio_ce_anterior >>--<< ec_anio_ce >>} \\
+\thh{0.37}{\scriptsize Subsector} &
+\thhl{0.12}{\scriptsize << ec_anio_ce_anterior >>\linebreak (millones de pesos)} &
+\thhl{0.12}{\scriptsize << ec_anio_ce >> nominal\linebreak (millones de pesos)} &
+\thhl{0.12}{\scriptsize << ec_anio_ce >> real\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize Distribución (\%)\linebreak << ec_anio_ce >>} &
+\thhl{0.13}{\scriptsize Variación real (\%)\linebreak << ec_anio_ce_anterior >>--<< ec_anio_ce >>} \\
 \hline
 \endhead
 
@@ -157,83 +213,127 @@ de << ec_anio_ce_anterior >> a << ec_anio_ce >>.
 \endfoot
 
 \hline
-\tablefooterrow{6}{Nota: & El cuadro solo presenta información para los subsectores que no están restringidos por principios de confidencialidad.\\
-<% if ec_tabla_vacb_tiene_na %>ND: & No disponible.\\<% endif %>
-Fuente: & IIEG, con base en INEGI. Censos Económicos, << ec_anio_publicacion_ce_anterior >> y << ec_anio_publicacion_ce >>.\\
-& INEGI. Índice Nacional de Precios al Consumidor. Base segunda quincena julio 2018.\\
-& Los valores de << ec_anio_ce >> fueron deflactados a precios de << ec_anio_ce_anterior >> con base en el promedio anual del INPC.}
+\tablefooterrow{6}{Nota: & El campo otros incluye subsectores con menor valor agregado censal bruto y/o subsectores agrupados por el principio de confidencialidad; los valores de << ec_anio_ce_anterior >> fueron ajustados teniendo como base el promedio del INPC de << ec_anio_ce >>.\\
+Fuente: & IIEG con base en INEGI. Censos Económicos, << ec_anio_publicacion_ce_anterior >> y << ec_anio_publicacion_ce >>.\\
+& INEGI. Índice Nacional de Precios al Consumidor << ec_anio_ce >>, Actualización del INPC. Base segunda quincena de julio de 2018 = 100.}
+\endlastfoot
+
+<% for fila in ec_tabla_vacb %>
+<% if fila.es_total %>\rowcolor{filaResaltada}
+\thdr{Total} & \thdr{<< fila.vacb_anterior >>} & \thdr{<< fila.vacb_actual >>} & \thdr{<< fila.vacb_real >>} & \thdr{100.00} & \thdr{<< fila.var_pct >>} \\ \hline
+<% else %>
+<< fila.subsector >> & << fila.vacb_anterior >> & << fila.vacb_actual >> & << fila.vacb_real >> & << fila.pct_part >> & << fila.var_pct >> \\ \hline
+<% endif %>
+<% endfor %>
+
+\end{longtable}
+\normalsize
+
+\vspace{0.5cm}
+
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}m{\dimexpr0.28\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.15\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.15\linewidth - 2\tabcolsep\relax}}
+
+\caption{\textbf{Valor Agregado Censal Bruto (VACB) en los municipios de la región << ec_region_nombre >>} \\
+<< ec_anio_ce_anterior >> y << ec_anio_ce >>}
+\label{tabla_vacb_municipios} \\
+
+\hline
+\rowcolor{gray!30}
+\thh{0.28}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize << ec_anio_ce_anterior >>\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize << ec_anio_ce >> nominal\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize << ec_anio_ce >> real\linebreak (millones de pesos)} &
+\thhl{0.15}{\scriptsize Distribución regional (\%)\linebreak << ec_anio_ce >>} &
+\thhl{0.15}{\scriptsize Variación real (\%)\linebreak << ec_anio_ce_anterior >>--<< ec_anio_ce >>} \\
+\hline
+\endfirsthead
+
+\multicolumn{6}{l}{\small\textbf{(continuación)}} \\
+\hline
+\rowcolor{gray!30}
+\thh{0.28}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize << ec_anio_ce_anterior >>\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize << ec_anio_ce >> nominal\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize << ec_anio_ce >> real\linebreak (millones de pesos)} &
+\thhl{0.15}{\scriptsize Distribución regional (\%)\linebreak << ec_anio_ce >>} &
+\thhl{0.15}{\scriptsize Variación real (\%)\linebreak << ec_anio_ce_anterior >>--<< ec_anio_ce >>} \\
+\hline
+\endhead
+
+\hline
+\multicolumn{6}{r}{\small\textbf{(continúa)}} \\
+\endfoot
+
+\hline
+\tablefooterrow{6}{Nota: & El campo otros incluye subsectores con menor valor agregado censal bruto y/o subsectores agrupados por el principio de confidencialidad; los valores de << ec_anio_ce_anterior >> fueron ajustados teniendo como base el promedio del INPC de << ec_anio_ce >>.\\
+Fuente: & IIEG con base en INEGI. Censos Económicos, << ec_anio_publicacion_ce_anterior >> y << ec_anio_publicacion_ce >>.\\
+& INEGI. Índice Nacional de Precios al Consumidor. Base segunda quincena de julio de 2018 = 100.}
 \endlastfoot
 
 \rowcolor{filaResaltada}
-\thdr{Total} & \thdr{<< ec_vacb_total_anterior >>} & \thdr{<< ec_vacb_total_actual >>} & \thdr{<< ec_vacb_total_real >>} & \thdr{100.00} & \thdr{<< ec_variacion_vacb_total >>} \\
+\thdr{Total regional} & \thdr{<< ec_vacb_total_anterior >>} & \thdr{<< ec_vacb_total_actual >>} & \thdr{<< ec_vacb_total_real >>} & \thdr{100.00} & \thdr{<< ec_variacion_vacb_total >>} \\
 \hline
 
-<% for fila in ec_tabla_vacb %>
-<< fila.subsector >> & << fila.vacb_anterior >> & << fila.vacb_actual >> & << fila.vacb_real >> & << fila.pct_part >> & << fila.var_pct >> \\
+<% for fila in ec_tabla_vacb_municipios %>
+<< fila.municipio >> & << fila.vacb_anterior >> & << fila.vacb_actual >> & << fila.vacb_real >> & << fila.distribucion >> & << fila.var_pct >> \\
 \hline
 <% endfor %>
 
 \end{longtable}
 \normalsize
-\newpage
 
+\newpage
 \subsection{Empleo}
 \subsubsection*{Trabajadores asegurados en el IMSS}
 
-Información reportada por el Instituto Mexicano del Seguro Social (IMSS) señaló que en
-<< ec_mes_corte_imss >> de << ec_anio_corte_imss >> se registraron en la región << nombre_region >> un
-total de << ec_total_trabajadores_imss >> trabajadores asegurados en el IMSS, representando el
-<< ec_porcentaje_trabajadores_asegurados_jalisco >> del total de trabajadores asegurados en esta
-institución en Jalisco.
+Información reportada por el Instituto Mexicano del Seguro Social (IMSS) señala que en << ec_mes_corte_imss >> de << ec_anio_corte_imss >> se registraron en la región << ec_region_nombre >> un total de << ec_total_trabajadores_imss >> trabajadores asegurados en el IMSS, representando el << ec_porcentaje_trabajadores_asegurados_jalisco >>\% del total de trabajadores asegurados por esta institución en Jalisco. El número de trabajadores asegurados en la región << ec_region_nombre >> al mes de << ec_mes_corte_imss >> de << ec_anio_corte_imss >> representa una variación anual del << ec_porcentaje_variacion_asegurados >>\% en comparación con el número de trabajadores registrados al mes de << ec_mes_corte_imss >> de << ec_anio_anterior_corte_imss >>.
 
-El número de trabajadores asegurados en la región << nombre_region >> al mes de << ec_mes_corte_imss >> de
-<< ec_anio_corte_imss >> representa una variación anual de << ec_porcentaje_variacion_asegurados >>
-en comparación con el número de trabajadores que se tenían registrados al mes de
-<< ec_mes_corte_imss >> de << ec_anio_anterior_corte_imss >>.
-
-El grupo económico que más empleos presentó dentro de la región << nombre_region >>
-fue el de << ec_grupo_ec_con_mas_empleos >>, ya que a << ec_mes_corte_imss >> de
-<< ec_anio_corte_imss >> registró un total de << ec_num_trabajadores_grupo_mayor >> trabajadores,
-concentrando el << ec_porcentaje_trabajadores_grupo_mayor >> del total de los trabajadores asegurados en el municipio.
+El grupo económico que más empleos presentó dentro de la región << ec_region_nombre >> fue el de << ec_grupo_ec_con_mas_empleos >>, ya que a << ec_mes_corte_imss >> de << ec_anio_corte_imss >> registró un total de << ec_num_trabajadores_grupo_mayor >> trabajadores, concentrando el << ec_porcentaje_trabajadores_grupo_mayor >>\% del total de asegurados en la región.
 
 \newpage
 \setlength{\tabcolsep}{3pt}
 \footnotesize
-\begin{longtable}{>{\raggedright\arraybackslash}m{\dimexpr0.30\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.10\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.10\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.10\linewidth - 2\tabcolsep\relax}
+\begin{longtable}{>{\raggedright\arraybackslash}m{\dimexpr0.28\linewidth - 2\tabcolsep\relax}
                   >{\raggedleft\arraybackslash}m{\dimexpr0.11\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.15\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.11\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.11\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.13\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.13\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.13\linewidth - 2\tabcolsep\relax}}
 
-\caption{\textbf{Trabajadores asegurados por grupo económico en la región << nombre_region >>} \\
-<< ec_mes_corte_imss|capitalize >> << ec_dos_anios_atras_corte_imss >>, << ec_anio_anterior_corte_imss >>
-y << ec_anio_corte_imss >>}
+\caption{\textbf{Trabajadores asegurados por grupo económico en la región << ec_region_nombre >>} \\
+<< ec_mes_corte_imss|capitalize >> de << ec_dos_anios_atras_corte_imss >>, << ec_anio_anterior_corte_imss >> y << ec_anio_corte_imss >>}
 \label{tabla_imss_grupos} \\
 
 \hline
 \rowcolor{gray!30}
-\thh{0.30}{Grupo económico} &
-\thhl{0.10}{<< ec_mes_corte_imss|capitalize >>\linebreak << ec_dos_anios_atras_corte_imss >>} &
-\thhl{0.10}{<< ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_anterior_corte_imss >>} &
-\thhl{0.10}{<< ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_corte_imss >>} &
-\thhl{0.11}{Distribu\-ción (\%)} &
-\thhl{0.15}{Variación nominal << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} &
-\thhl{0.14}{Variación (\%) << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} \\
+\thh{0.28}{\scriptsize Grupo económico} &
+\thhl{0.11}{\scriptsize << ec_mes_corte_imss|capitalize >>\linebreak << ec_dos_anios_atras_corte_imss >>} &
+\thhl{0.11}{\scriptsize << ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_anterior_corte_imss >>} &
+\thhl{0.11}{\scriptsize << ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_corte_imss >>} &
+\thhl{0.13}{\scriptsize Participación (\%)\linebreak << ec_mes_corte_imss|capitalize >> << ec_anio_corte_imss >>} &
+\thhl{0.13}{\scriptsize Variación nominal\linebreak << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} &
+\thhl{0.13}{\scriptsize Variación porcentual\linebreak << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} \\
 \hline
 \endfirsthead
 
 \multicolumn{7}{l}{\small\textbf{(continuación)}} \\
 \hline
 \rowcolor{gray!30}
-\thh{0.30}{Grupo económico} &
-\thhl{0.10}{<< ec_mes_corte_imss|capitalize >>\linebreak << ec_dos_anios_atras_corte_imss >>} &
-\thhl{0.10}{<< ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_anterior_corte_imss >>} &
-\thhl{0.10}{<< ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_corte_imss >>} &
-\thhl{0.11}{Distribu\-ción (\%)} &
-\thhl{0.15}{Variación nominal << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} &
-\thhl{0.14}{Variación (\%) << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} \\
+\thh{0.28}{\scriptsize Grupo económico} &
+\thhl{0.11}{\scriptsize << ec_mes_corte_imss|capitalize >>\linebreak << ec_dos_anios_atras_corte_imss >>} &
+\thhl{0.11}{\scriptsize << ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_anterior_corte_imss >>} &
+\thhl{0.11}{\scriptsize << ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_corte_imss >>} &
+\thhl{0.13}{\scriptsize Participación (\%)\linebreak << ec_mes_corte_imss|capitalize >> << ec_anio_corte_imss >>} &
+\thhl{0.13}{\scriptsize Variación nominal\linebreak << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} &
+\thhl{0.13}{\scriptsize Variación porcentual\linebreak << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} \\
 \hline
 \endhead
 
@@ -242,63 +342,59 @@ y << ec_anio_corte_imss >>}
 \endfoot
 
 \hline
-\tablefooterrow{7}{<% if ec_tabla_imss_grupos_tiene_na %>ND: & No disponible.\\
-<% endif %>Fuente: & IIEG, con base en IMSS. Datos abiertos de Trabajadores Asegurados, << ec_dos_anios_atras_corte_imss >>,
-<< ec_anio_anterior_corte_imss >> y << ec_anio_corte_imss >>.}
+\tablefooterrow{7}{Fuente: & IIEG con base en IMSS. Datos abiertos de Trabajadores Asegurados, << ec_dos_anios_atras_corte_imss >>, << ec_anio_anterior_corte_imss >> y << ec_anio_corte_imss >>.}
 \endlastfoot
 
-\rowcolor{filaResaltada}
-\thdr{Total} & \thdr{<< ec_total_trabajadores_imss_t2 >>} & \thdr{<< ec_total_trabajadores_imss_t1 >>} & \thdr{<< ec_total_trabajadores_imss >>} & \thdr{100.00} & \thdr{<< ec_total_var_nominal_imss >>} & \thdr{<< ec_var_pct_total_imss >>} \\
-\hline
-
 <% for fila in ec_tabla_imss_grupos %>
-<< fila.grupo >> & << fila.t2 >> & << fila.t1 >> & << fila.t0 >> & << fila.pct_part >> & << fila.var_nominal >> & << fila.var_pct >> \\
-\hline
+<% if fila.es_total %>\rowcolor{filaResaltada}
+\thdr{Total general} & \thdr{<< fila.t2 >>} & \thdr{<< fila.t1 >>} & \thdr{<< fila.t0 >>} & \thdr{<< fila.pct_part >>} & \thdr{<< fila.var_nominal >>} & \thdr{<< fila.var_pct >>} \\ \hline
+<% else %>
+<< fila.grupo >> & << fila.t2 >> & << fila.t1 >> & << fila.t0 >> & << fila.pct_part >> & << fila.var_nominal >> & << fila.var_pct >> \\ \hline
+<% endif %>
 <% endfor %>
 
 \end{longtable}
 \normalsize
-\newpage
 
-\subsubsection*{Trabajadores asegurados en el IMSS en la región << nombre_region >>}
+\vspace{0.5cm}
 
-En << ec_mes_corte_imss >> de << ec_anio_corte_imss >>, la región << nombre_region >> se presenta en el lugar
-<< ec_posicion_municipio_region >>  dentro de la región << nombre_region >> en número de trabajadores asegurados, concentrando el
-<< ec_porcentaje_asegurados_region >> del total.
+En << ec_mes_corte_imss >> de << ec_anio_corte_imss >>, dentro de la región << ec_region_nombre >>, << ec_municipio_mayor_imss_1 >> se presenta como el municipio con mayor número de trabajadores, concentrando el << ec_porc_municipio_mayor_imss_1 >>\% del total de la región, seguido por << ec_municipio_mayor_imss_2 >> que representa el << ec_porc_municipio_mayor_imss_2 >>\% y en tercer lugar << ec_municipio_mayor_imss_3 >> con el << ec_porc_municipio_mayor_imss_3 >>\%.
+
+\vspace{0.5cm}
 
 \setlength{\tabcolsep}{3pt}
 \footnotesize
 \begin{longtable}{>{\raggedright\arraybackslash}m{\dimexpr0.28\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.12\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.12\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.16\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.16\linewidth - 2\tabcolsep\relax}
-                  >{\raggedleft\arraybackslash}m{\dimexpr0.16\linewidth - 2\tabcolsep\relax}}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.15\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.15\linewidth - 2\tabcolsep\relax}}
 
-\caption{\textbf{Trabajadores asegurados por municipio en la región << nombre_region >>} \\
+\caption{\textbf{Trabajadores asegurados en la región << ec_region_nombre >> por municipio} \\
 << ec_mes_corte_imss|capitalize >> de << ec_anio_anterior_corte_imss >> y << ec_anio_corte_imss >>}
 \label{tabla_imss_region} \\
 
 \hline
 \rowcolor{gray!30}
-\thh{0.28}{Municipio} &
-\thhl{0.12}{<< ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_anterior_corte_imss >>} &
-\thhl{0.12}{<< ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_corte_imss >>} &
-\thhl{0.16}{Distribu\-ción (\%)\linebreak << ec_mes_corte_imss|capitalize >> << ec_anio_corte_imss >>} &
-\thhl{0.16}{Variación nominal << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} &
-\thhl{0.16}{Variación (\%) << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} \\
+\thh{0.28}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize << ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_anterior_corte_imss >>} &
+\thhl{0.14}{\scriptsize << ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_corte_imss >>} &
+\thhl{0.14}{\scriptsize Distribución (\%)\linebreak << ec_mes_corte_imss|capitalize >> << ec_anio_corte_imss >>} &
+\thhl{0.15}{\scriptsize Variación nominal\linebreak << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} &
+\thhl{0.15}{\scriptsize Variación porcentual\linebreak << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} \\
 \hline
 \endfirsthead
 
 \multicolumn{6}{l}{\small\textbf{(continuación)}} \\
 \hline
 \rowcolor{gray!30}
-\thh{0.28}{Municipio} &
-\thhl{0.12}{<< ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_anterior_corte_imss >>} &
-\thhl{0.12}{<< ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_corte_imss >>} &
-\thhl{0.16}{Distribu\-ción (\%)\linebreak << ec_mes_corte_imss|capitalize >> << ec_anio_corte_imss >>} &
-\thhl{0.16}{Variación nominal << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} &
-\thhl{0.16}{Variación (\%) << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} \\
+\thh{0.28}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize << ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_anterior_corte_imss >>} &
+\thhl{0.14}{\scriptsize << ec_mes_corte_imss|capitalize >>\linebreak << ec_anio_corte_imss >>} &
+\thhl{0.14}{\scriptsize Distribución (\%)\linebreak << ec_mes_corte_imss|capitalize >> << ec_anio_corte_imss >>} &
+\thhl{0.15}{\scriptsize Variación nominal\linebreak << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} &
+\thhl{0.15}{\scriptsize Variación porcentual\linebreak << ec_anio_anterior_corte_imss >>--<< ec_anio_corte_imss >>} \\
 \hline
 \endhead
 
@@ -307,13 +403,13 @@ En << ec_mes_corte_imss >> de << ec_anio_corte_imss >>, la región << nombre_reg
 \endfoot
 
 \hline
-\tablefooterrow{6}{Fuente: & IIEG, con base en IMSS. Datos abiertos de Trabajadores Asegurados, << ec_anio_anterior_corte_imss >>
-y << ec_anio_corte_imss >>.}
+\tablefooterrow{6}{Fuente: & IIEG con base en IMSS. Datos abiertos de Trabajadores Asegurados, << ec_anio_anterior_corte_imss >> y << ec_anio_corte_imss >>.}
 \endlastfoot
 
 \rowcolor{filaResaltada}
-\thdr{Región << nombre_region >>} & \thdr{<< ec_trabajadores_imss_t1 >>} & \thdr{<< ec_total_trabajadores_imss >>} & \thdr{<< ec_pct_asegurados_region_tabla >>} & \thdr{<< ec_var_nominal_imss >>} & \thdr{<< ec_var_pct_imss_tabla >>} \\
+\thdr{Total regional} & \thdr{<< ec_trabajadores_imss_t1 >>} & \thdr{<< ec_total_trabajadores_imss >>} & \thdr{100.00} & \thdr{<< ec_var_nominal_imss >>} & \thdr{<< ec_var_pct_imss_tabla >>} \\
 \hline
+
 <% for fila in ec_tabla_imss_region %>
 << fila.municipio >> & << fila.t1 >> & << fila.total >> & << fila.pct_part >> & << fila.var_nominal >> & << fila.var_pct >> \\
 \hline
@@ -321,28 +417,135 @@ y << ec_anio_corte_imss >>.}
 
 \end{longtable}
 \normalsize
+
 \newpage
-<% if ec_agropecuario_activa %>
 \subsection{Agricultura y ganadería}
 
-<% if ec_agricola_activa %>
-La información sobre producción agrícola que reporta la Secretaría de Agricultura y Desarrollo Rural a
-través de la Dirección General del Servicio de Información Agroalimentaria y Pesquera, señala que el valor
-de la producción agrícola de la región << nombre_region >> en << ec_anio_corte_sagarpa >> fue de
-<< ec_valor_produccion_agricola >> millones de pesos, lo que representó el
-<< ec_porcentaje_respecto_al_estado_agricola >> del valor total de la producción estatal.
+La información sobre producción agrícola que reporta la Secretaría de Agricultura y Desarrollo Rural, a través de la Dirección General del Servicio de Información Agroalimentaria y Pesquera, señala que el valor de la producción agrícola de la región << ec_region_nombre >> en << ec_anio_corte_sagarpa >> fue de << ec_valor_produccion_agricola >> millones de pesos, lo que representó el << ec_porcentaje_respecto_al_estado_agricola >>\% del valor total de la producción estatal.
 
 \vspace{0.3cm}
 << ec_grafica_agricultura >>
-<% endif %>
 
-<% if ec_pecuaria_activa %>
-\graficafit
-El valor de la producción pecuaria\footnote{La producción pecuaria comprende productos provenientes de ganado bovino, caprino, ovino y porcino, así como de abejas y aves.} en la región << nombre_region >> en << ec_anio_corte_sagarpa >>
-fue de << ec_valor_produccion_ganado >> millones de pesos, y representó el
-<< ec_porcentaje_respecto_al_estado_ganado >> del total estatal.
+\vspace{0.5cm}
+
+El valor de la producción pecuaria en la región << ec_region_nombre >> en << ec_anio_corte_sagarpa >> fue de << ec_valor_produccion_ganado >> millones de pesos, y representó el << ec_porcentaje_respecto_al_estado_ganado >>\% del total estatal.
 
 \vspace{0.3cm}
 << ec_grafica_ganaderia >>
-<% endif %>
-<% endif %>
+
+\newpage
+
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}m{\dimexpr0.28\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.15\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.15\linewidth - 2\tabcolsep\relax}}
+
+\caption{\textbf{Valor de la producción agrícola de la región << ec_region_nombre >> y sus municipios} \\
+<< ec_anio_anterior_corte_sagarpa >> y << ec_anio_corte_sagarpa >>}
+\label{tabla_agricola_municipios} \\
+
+\hline
+\rowcolor{gray!30}
+\thh{0.28}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize << ec_anio_anterior_corte_sagarpa >>\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize << ec_anio_corte_sagarpa >>\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize Distribución regional (\%)\linebreak << ec_anio_corte_sagarpa >>} &
+\thhl{0.15}{\scriptsize Variación nominal\linebreak << ec_anio_anterior_corte_sagarpa >>--<< ec_anio_corte_sagarpa >>} &
+\thhl{0.15}{\scriptsize Variación porcentual\linebreak << ec_anio_anterior_corte_sagarpa >>--<< ec_anio_corte_sagarpa >>} \\
+\hline
+\endfirsthead
+
+\multicolumn{6}{l}{\small\textbf{(continuación)}} \\
+\hline
+\rowcolor{gray!30}
+\thh{0.28}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize << ec_anio_anterior_corte_sagarpa >>\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize << ec_anio_corte_sagarpa >>\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize Distribución regional (\%)\linebreak << ec_anio_corte_sagarpa >>} &
+\thhl{0.15}{\scriptsize Variación nominal\linebreak << ec_anio_anterior_corte_sagarpa >>--<< ec_anio_corte_sagarpa >>} &
+\thhl{0.15}{\scriptsize Variación porcentual\linebreak << ec_anio_anterior_corte_sagarpa >>--<< ec_anio_corte_sagarpa >>} \\
+\hline
+\endhead
+
+\hline
+\multicolumn{6}{r}{\small\textbf{(continúa)}} \\
+\endfoot
+
+\hline
+\tablefooterrow{6}{Fuente: & IIEG con base en SADER. Datos abiertos de la DGSIAP, << ec_anio_anterior_corte_sagarpa >>--<< ec_anio_corte_sagarpa >>.}
+\endlastfoot
+
+\rowcolor{filaResaltada}
+\thdr{Total regional} & \thdr{<< ec_agricola_total_anterior >>} & \thdr{<< ec_valor_produccion_agricola >>} & \thdr{100.00} & \thdr{<< ec_agricola_total_var_nominal >>} & \thdr{<< ec_agricola_total_var_pct >>} \\
+\hline
+
+<% for fila in ec_tabla_agricola_municipios %>
+<< fila.municipio >> & << fila.anterior >> & << fila.actual >> & << fila.distribucion >> & << fila.var_nominal >> & << fila.var_pct >> \\
+\hline
+<% endfor %>
+
+\end{longtable}
+\normalsize
+
+\vspace{0.5cm}
+
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}m{\dimexpr0.28\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.14\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.15\linewidth - 2\tabcolsep\relax}
+                  >{\raggedleft\arraybackslash}m{\dimexpr0.15\linewidth - 2\tabcolsep\relax}}
+
+\caption{\textbf{Valor de la producción pecuaria de la región << ec_region_nombre >> y sus municipios} \\
+<< ec_anio_anterior_corte_sagarpa >> y << ec_anio_corte_sagarpa >>}
+\label{tabla_pecuaria_municipios} \\
+
+\hline
+\rowcolor{gray!30}
+\thh{0.28}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize << ec_anio_anterior_corte_sagarpa >>\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize << ec_anio_corte_sagarpa >>\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize Distribución regional (\%)\linebreak << ec_anio_corte_sagarpa >>} &
+\thhl{0.15}{\scriptsize Variación nominal\linebreak << ec_anio_anterior_corte_sagarpa >>--<< ec_anio_corte_sagarpa >>} &
+\thhl{0.15}{\scriptsize Variación porcentual\linebreak << ec_anio_anterior_corte_sagarpa >>--<< ec_anio_corte_sagarpa >>} \\
+\hline
+\endfirsthead
+
+\multicolumn{6}{l}{\small\textbf{(continuación)}} \\
+\hline
+\rowcolor{gray!30}
+\thh{0.28}{\scriptsize Municipio} &
+\thhl{0.14}{\scriptsize << ec_anio_anterior_corte_sagarpa >>\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize << ec_anio_corte_sagarpa >>\linebreak (millones de pesos)} &
+\thhl{0.14}{\scriptsize Distribución regional (\%)\linebreak << ec_anio_corte_sagarpa >>} &
+\thhl{0.15}{\scriptsize Variación nominal\linebreak << ec_anio_anterior_corte_sagarpa >>--<< ec_anio_corte_sagarpa >>} &
+\thhl{0.15}{\scriptsize Variación porcentual\linebreak << ec_anio_anterior_corte_sagarpa >>--<< ec_anio_corte_sagarpa >>} \\
+\hline
+\endhead
+
+\hline
+\multicolumn{6}{r}{\small\textbf{(continúa)}} \\
+\endfoot
+
+\hline
+\tablefooterrow{6}{Nota: & Se presenta el valor total de la producción de carne en canal, leche, huevo para plato, miel, cera y lana. No se contempla el valor de producción de ganado en pie.\\
+Fuente: & IIEG con base en SADER. Datos abiertos de la DGSIAP, << ec_anio_anterior_corte_sagarpa >>--<< ec_anio_corte_sagarpa >>.}
+\endlastfoot
+
+\rowcolor{filaResaltada}
+\thdr{Total regional} & \thdr{<< ec_pecuaria_total_anterior >>} & \thdr{<< ec_valor_produccion_ganado >>} & \thdr{100.00} & \thdr{<< ec_pecuaria_total_var_nominal >>} & \thdr{<< ec_pecuaria_total_var_pct >>} \\
+\hline
+
+<% for fila in ec_tabla_pecuaria_municipios %>
+<< fila.municipio >> & << fila.anterior >> & << fila.actual >> & << fila.distribucion >> & << fila.var_nominal >> & << fila.var_pct >> \\
+\hline
+<% endfor %>
+
+\end{longtable}
+\normalsize
