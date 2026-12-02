@@ -427,30 +427,13 @@ ND: & No disponible.\\
 Fuente: & CONEVAL. Medición de pobreza a nivel municipal, 2015 y 2020.}
 \endlastfoot
 
+<% for grupo in de_tabla_indicadores_pobreza %>
 \rowcolor{filaResaltada}
-\multicolumn{5}{l}{\textbf{Pobreza multidimensional}} \\ \hline
-Población en situación de pobreza multidimensional & 36.60 & 30.70 & 7\,433 & 6\,332 \\ \hline
-Población en situación de pobreza multidimensional moderada & 33.20 & 28.50 & 6\,736 & 5\,874 \\ \hline
-Población en situación de pobreza multidimensional extrema & 3.40 & 2.20 & 697 & 458 \\ \hline
-Población vulnerable por carencias sociales & 42.50 & 46.80 & 8\,623 & 9\,664 \\ \hline
-Población vulnerable por ingresos & 5.60 & 4.20 & 1\,134 & 872 \\ \hline
-Población no pobre multidimensional y no vulnerable & 15.40 & 18.30 & 3\,120 & 3\,777 \\ \hline
-\rowcolor{filaResaltada}
-\multicolumn{5}{l}{\textbf{Privación social}} \\ \hline
-Población con al menos una carencia social & 79.10 & 77.50 & 16\,056 & 15\,996 \\ \hline
-Población con al menos tres carencias sociales & 17.70 & 14.80 & 3\,592 & 3\,060 \\ \hline
-\rowcolor{filaResaltada}
-\multicolumn{5}{l}{\textbf{Indicadores de carencias sociales}} \\ \hline
-Rezago educativo & 35.60 & 25.10 & 7\,237 & 5\,178 \\ \hline
-Acceso a los servicios de salud & 16.80 & 31.00 & 3\,419 & 6\,401 \\ \hline
-Acceso a la seguridad social & 62.00 & 60.90 & 12\,601 & 12\,577 \\ \hline
-Calidad y espacios de la vivienda & 5.50 & 5.70 & 1\,116 & 1\,175 \\ \hline
-Acceso a los servicios básicos en la vivienda & 19.40 & 6.70 & 3\,945 & 1\,387 \\ \hline
-Acceso a la alimentación & 11.20 & 16.90 & 2\,275 & 3\,479 \\ \hline
-\rowcolor{filaResaltada}
-\multicolumn{5}{l}{\textbf{Bienestar}} \\ \hline
-Población con un ingreso inferior a la línea de bienestar mínimo & 12.20 & 7.20 & 2\,471 & 1\,481 \\ \hline
-Población con un ingreso inferior a la línea de bienestar & 42.20 & 34.90 & 8\,567 & 7\,204 \\ \hline
+\multicolumn{5}{l}{\textbf{<< grupo.titulo >>}} \\ \hline
+<% for f in grupo.filas %>
+<< f.indicador >> & << f.pct_2015 >> & << f.pct_2020 >> & << f.personas_2015 >> & << f.personas_2020 >> \\ \hline
+<% endfor %>
+<% endfor %>
 
 \end{longtable}
 \normalsize

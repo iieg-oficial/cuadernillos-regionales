@@ -1,10 +1,19 @@
 from pathlib import Path
 
-from core.constants import DASH, ND
+from core.constants import ND
 from core.pipelines.stage import Stage
-from core.utils.helpers import rows_have_na
 from core.utils.logger import Logger
-from core.utils.municipalities import get_same_region
+from core.utils.regions import Region, get_all_regions
+from pipelines.demografia.helpers.regional import (
+    lista_y,
+    maximo,
+    ordinal,
+    porcentaje,
+    ranking,
+    suma,
+    variacion,
+    variacion_porcentual,
+)
 
 MAPA_PLACEHOLDER = Path("templates/assets/mapa_placeholder.png")
 
@@ -37,10 +46,7 @@ FUENTES_MAPA_BASE = [
 ]
 
 
-JALISCO_ID = 14
 ANIO_CENSO = 2020
-ANIO_INTERCENSAL = 2015
-ANIO_CENSO_ANTERIOR = 2010
 
 
 def _fmt(value, decimals=2) -> str:
@@ -55,1071 +61,388 @@ def _fmt_int(value) -> str:
     return f"{int(value):,}".replace(",", r"\,")
 
 
-def _pct(value) -> str:
-    if value is None:
-        return ND
-    return f"{value:,.2f}".replace(",", r"\,") + r"\,\%"
-
-
 def _grado(value) -> str:
     if value is None:
         return ND
     return value.lower()
 
 
+# (título del grupo, [(indicador, prefijo de columna)]) de la tabla de pobreza
+INDICADORES_POBREZA = [
+    (
+        "Pobreza multidimensional",
+        [
+            ("Población en situación de pobreza multidimensional", "pobreza"),
+            (
+                "Población en situación de pobreza multidimensional moderada",
+                "pobreza_mod",
+            ),
+            (
+                "Población en situación de pobreza multidimensional extrema",
+                "pobreza_ext",
+            ),
+            ("Población vulnerable por carencias sociales", "vul_carencia"),
+            ("Población vulnerable por ingresos", "vul_ingreso"),
+            ("Población no pobre multidimensional y no vulnerable", "no_pobre"),
+        ],
+    ),
+    (
+        "Privación social",
+        [
+            ("Población con al menos una carencia social", "al_1_car"),
+            ("Población con al menos tres carencias sociales", "tres_mas_car"),
+        ],
+    ),
+    (
+        "Indicadores de carencias sociales",
+        [
+            ("Rezago educativo", "rez_edu"),
+            ("Acceso a los servicios de salud", "car_salud"),
+            ("Acceso a la seguridad social", "car_seg_soc"),
+            ("Calidad y espacios de la vivienda", "car_viv"),
+            ("Acceso a los servicios básicos en la vivienda", "car_sbv"),
+            ("Acceso a la alimentación", "car_ali"),
+        ],
+    ),
+    (
+        "Bienestar",
+        [
+            (
+                "Población con un ingreso inferior a la línea de bienestar mínimo",
+                "lpei",
+            ),
+            ("Población con un ingreso inferior a la línea de bienestar", "lpi"),
+        ],
+    ),
+]
+
+
 class Analizer(Stage):
-    def __init__(self, municipio_id: str):
-        self.municipio_id = municipio_id
+    def __init__(self, region: Region):
+        self.region = region
+        # Catálogo: id "19" -> nombre. Las BD usan otras claves:
+        # población int(id), IIM y marginación 14000 + id, pobreza "14019".
+        self.municipios = [(int(m["id"]), m["municipio"]) for m in region.municipios]
 
     def execute(self, input_data: dict) -> dict:
         Logger.info("Demografía: procesando indicadores")
-        cvegeo = 14000 + int(self.municipio_id)
-        cve_mun = int(self.municipio_id)
+        ctx = {
+            "de_region_nombre": self.region.nombre,
+            "de_clave_region": self.region.clave,
+        }
+        ctx.update(self._poblacion(input_data))
+        ctx.update(self._migracion(input_data))
+        ctx.update(self._pobreza(input_data))
+        ctx.update(self._marginacion(input_data))
+        Logger.info("Demografía: análisis completo")
+        return ctx
 
-        nombre = input_data["municipio_nombre"]
-        total_region = input_data.get("total_region_2020")
-        totales = input_data["totales_poblacion"]
-        localidades_2020 = input_data["localidades_2020"]
-        localidades_2010 = input_data["localidades_2010"]
-        iim_mun_2020 = input_data["iim_municipios_2020"]
-        iim_mun_2010 = input_data["iim_municipios_2010"]
-        iim_estados_2020 = input_data["iim_estados_2020"]
-        marginacion_2020 = input_data["marginacion_jalisco_2020"]
-        marginacion_2015 = input_data["marginacion_jalisco_2015"]
-        marginacion_2010 = input_data["marginacion_jalisco_2010"]
-        marginacion_localidades = input_data["marginacion_localidades"]
-        marginacion_estatal_2020 = input_data["marginacion_estatal_2020"]
-        mapa_migracion = input_data.get("mapa_migracion") or MAPA_PLACEHOLDER
-        mapa_pobreza = input_data.get("mapa_pobreza") or MAPA_PLACEHOLDER
-        mapa_marginacion = input_data.get("mapa_marginacion") or MAPA_PLACEHOLDER
+    def _poblacion(self, d: dict) -> dict:
+        totales = d["totales_poblacion"]
 
-        ctx = {}
+        def valor(mid: int, anio: int, campo: str = "total"):
+            return totales.get(mid, {}).get(anio, {}).get(campo)
 
-        ctx["de_municipio_nombre"] = nombre
-        ctx["de_clave_entidad"] = "14"
-        ctx["de_clave_municipio"] = f"14{cve_mun:03d}"
-        ctx["de_anio_censo"] = ANIO_CENSO
-        ctx["de_anio_encuesta_intercensal"] = ANIO_INTERCENSAL
-        ctx["de_anio_censo_anterior"] = ANIO_CENSO_ANTERIOR
-        ctx["de_anio_encuesta_intercensal_anterior"] = ANIO_CENSO_ANTERIOR - 5
+        def region(anio: int, campo: str = "total"):
+            return suma(valor(mid, anio, campo) for mid, _ in self.municipios)
 
-        t2020 = totales.get(ANIO_CENSO, {})
-        t2015 = totales.get(ANIO_INTERCENSAL, {})
-        t2010 = totales.get(ANIO_CENSO_ANTERIOR, {})
+        total = {a: region(a) for a in (2010, 2015, 2020)}
 
-        total_2020 = t2020.get("total", 0) or 0
-        total_2015 = t2015.get("total", 0) or 0
-        total_2010 = t2010.get("total", 0) or 0
+        # lugar de la región entre las 12 por población 2020
+        por_region = {
+            r.clave: suma(valor(int(m["id"]), 2020) for m in r.municipios)
+            for r in get_all_regions()
+        }
+        rank = ranking(por_region).get(self.region.clave)
 
-        ctx["de_poblacion_total_censo"] = _fmt_int(total_2020)
-
-        total_estatal = input_data.get("total_estatal_2020")
-        ctx["de_porcentaje_habitantes_region"] = (
-            _fmt(total_2020 / total_region * 100)
-            if (total_2020 and total_region)
-            else ND
-        )
-        ctx["de_porcentaje_habitantes_jalisco"] = (
-            _fmt(total_2020 / total_estatal * 100)
-            if (total_2020 and total_estatal)
-            else ND
+        filas_mun = sorted(
+            (
+                {
+                    "mid": mid,
+                    "nombre": nombre,
+                    "p2010": valor(mid, 2010),
+                    "p2020": valor(mid, 2020),
+                }
+                for mid, nombre in self.municipios
+            ),
+            key=lambda m: m["p2020"] or 0,
+            reverse=True,
         )
 
-        if total_2020:
-            h = t2020.get("hombres") or 0
-            m = t2020.get("mujeres") or 0
-            ctx["de_porcentaje_hombres"] = _pct(h / total_2020 * 100)
-            ctx["de_porcentaje_mujeres"] = _pct(m / total_2020 * 100)
-        else:
-            ctx["de_porcentaje_hombres"] = ND
-            ctx["de_porcentaje_mujeres"] = ND
-
-        var_2015_2020 = total_2020 - total_2015
-        ctx["de_variacion_poblacion_quinquenio_anterior"] = _fmt_int(var_2015_2020)
-        ctx["de_variacion_porcentual_poblacion_quinquenio_anterior"] = (
-            _pct(var_2015_2020 / total_2015 * 100) if total_2015 else ND
-        )
-
-        var_2010_2020 = total_2020 - total_2010
-        ctx["de_variacion_poblacion_quinquenio"] = _fmt_int(var_2010_2020)
-        ctx["de_variacion_porcentual_poblacion_quinquenio"] = (
-            _fmt(var_2010_2020 / total_2010 * 100) if total_2010 else ND
-        )
-
-        mujeres_2010 = t2010.get("mujeres") or 0
-        mujeres_2015 = t2015.get("mujeres") or 0
-        mujeres_2020 = t2020.get("mujeres") or 0
-        hombres_2010 = t2010.get("hombres") or 0
-        hombres_2015 = t2015.get("hombres") or 0
-        hombres_2020 = t2020.get("hombres") or 0
-
-        ctx["de_tabla_pob_mujeres_2010"] = (
-            _fmt_int(mujeres_2010) if mujeres_2010 else ND
-        )
-        ctx["de_tabla_pob_mujeres_2015"] = (
-            _fmt_int(mujeres_2015) if mujeres_2015 else ND
-        )
-        ctx["de_tabla_pob_mujeres_2020"] = (
-            _fmt_int(mujeres_2020) if mujeres_2020 else ND
-        )
-        ctx["de_tabla_pob_hombres_2010"] = (
-            _fmt_int(hombres_2010) if hombres_2010 else ND
-        )
-        ctx["de_tabla_pob_hombres_2015"] = (
-            _fmt_int(hombres_2015) if hombres_2015 else ND
-        )
-        ctx["de_tabla_pob_hombres_2020"] = (
-            _fmt_int(hombres_2020) if hombres_2020 else ND
-        )
-        ctx["de_tabla_pob_total_2010"] = _fmt_int(total_2010) if total_2010 else ND
-        ctx["de_tabla_pob_total_2015"] = _fmt_int(total_2015) if total_2015 else ND
-        ctx["de_tabla_pob_total_2020"] = _fmt_int(total_2020) if total_2020 else ND
-        ctx["de_tabla_pob_var_pct_mujeres_2010_2015"] = (
-            _fmt((mujeres_2015 - mujeres_2010) / mujeres_2010 * 100)
-            if (mujeres_2010 and mujeres_2015)
-            else ND
-        )
-        ctx["de_tabla_pob_var_pct_mujeres_2015_2020"] = (
-            _fmt((mujeres_2020 - mujeres_2015) / mujeres_2015 * 100)
-            if (mujeres_2015 and mujeres_2020)
-            else ND
-        )
-        ctx["de_tabla_pob_var_pct_hombres_2010_2015"] = (
-            _fmt((hombres_2015 - hombres_2010) / hombres_2010 * 100)
-            if (hombres_2010 and hombres_2015)
-            else ND
-        )
-        ctx["de_tabla_pob_var_pct_hombres_2015_2020"] = (
-            _fmt((hombres_2020 - hombres_2015) / hombres_2015 * 100)
-            if (hombres_2015 and hombres_2020)
-            else ND
-        )
-        ctx["de_tabla_pob_var_pct_total_2010_2015"] = (
-            _fmt((total_2015 - total_2010) / total_2010 * 100)
-            if (total_2010 and total_2015)
-            else ND
-        )
-        ctx["de_tabla_pob_var_pct_total_2015_2020"] = (
-            _fmt((total_2020 - total_2015) / total_2015 * 100)
-            if (total_2015 and total_2020)
-            else ND
-        )
-
-        ctx["de_numero_localidades"] = len(localidades_2020)
-        if localidades_2020:
-            top = localidades_2020[0]
-            ctx["de_loc_mas_poblada"] = top["localidad"]
-            ctx["de_loc_mas_poblada_habitantes"] = _fmt_int(top["total"])
-            ctx["de_porcentaje_habitantes_loc_mas_poblada"] = (
-                _pct(top["total"] / total_2020 * 100) if total_2020 else ND
+        ctx = {
+            "de_poblacion_region": _fmt_int(total[2020]),
+            "de_poblacion_region_2010": _fmt_int(total[2010]),
+            "de_porc_hombres_region": _fmt(
+                porcentaje(region(2020, "hombres"), total[2020])
+            ),
+            "de_porc_mujeres_region": _fmt(
+                porcentaje(region(2020, "mujeres"), total[2020])
+            ),
+            "de_peso_porcentual": _fmt(
+                porcentaje(total[2020], d.get("total_estatal_2020"))
+            ),
+            "de_rank_poblacion": ordinal(rank) or ND,
+            "de_variacion_2015_2020": _fmt_int(variacion(total[2020], total[2015])),
+            "de_variacion_porc_2015_2020": _fmt(
+                variacion_porcentual(total[2020], total[2015])
+            ),
+            "de_variacion_2010_2020": _fmt_int(variacion(total[2020], total[2010])),
+            "de_variacion_porc_2010_2020": _fmt(
+                variacion_porcentual(total[2020], total[2010])
+            ),
+        }
+        for i in range(3):
+            m = filas_mun[i] if i < len(filas_mun) else None
+            ctx[f"de_municipio{i + 1}"] = m["nombre"] if m else ND
+            ctx[f"de_porc_municipio{i + 1}"] = _fmt(
+                porcentaje(m["p2020"], total[2020]) if m else None
             )
-        else:
-            ctx["de_loc_mas_poblada"] = ND
-            ctx["de_loc_mas_poblada_habitantes"] = ND
-            ctx["de_porcentaje_habitantes_loc_mas_poblada"] = ND
 
-        loc_2010_by_clave = {loc["clave"]: loc for loc in localidades_2010}
-        ctx["de_localidades"] = [
+        ctx["de_tabla_poblacion_sexo"] = [
             {
-                "clave": str(loc["clave"]),
-                "nombre": loc["localidad"],
-                "total_2010": _fmt_int(loc_2010_by_clave[loc["clave"]]["total"])
-                if loc["clave"] in loc_2010_by_clave
-                else DASH,
-                "total_2020": _fmt_int(loc["total"]),
-                "hombres_2020": _fmt_int(loc["hombres"])
-                if loc.get("hombres")
-                else DASH,
-                "mujeres_2020": _fmt_int(loc["mujeres"])
-                if loc.get("mujeres")
-                else DASH,
-                "pct_2020": _fmt(loc["total"] / total_2020 * 100)
-                if total_2020
-                else DASH,
-                "var_pct_2010_2020": _fmt(
-                    (loc["total"] - loc_2010_by_clave[loc["clave"]]["total"])
-                    / loc_2010_by_clave[loc["clave"]]["total"]
-                    * 100
-                )
-                if (
-                    loc["clave"] in loc_2010_by_clave
-                    and loc_2010_by_clave[loc["clave"]]["total"]
-                )
-                else DASH,
+                "grupo": grupo,
+                "total_2010": _fmt_int(sx[2010]),
+                "total_2015": _fmt_int(sx[2015]),
+                "total_2020": _fmt_int(sx[2020]),
+                "var_pct_2010_2015": _fmt(variacion_porcentual(sx[2015], sx[2010])),
+                "var_pct_2015_2020": _fmt(variacion_porcentual(sx[2020], sx[2015])),
+                "es_total": es_total,
             }
-            for loc in localidades_2020[:5]
+            for grupo, campo, es_total in (
+                ("Mujeres", "mujeres", False),
+                ("Hombres", "hombres", False),
+                ("Total", "total", True),
+            )
+            for sx in [{a: region(a, campo) for a in (2010, 2015, 2020)}]
         ]
-        ctx["de_localidades_tiene_na"] = rows_have_na(ctx["de_localidades"])
+        ctx["de_tabla_municipios_poblacion"] = [
+            {
+                "clave": f"14{m['mid']:03d}",
+                "municipio": m["nombre"],
+                "poblacion_2010": _fmt_int(m["p2010"]),
+                "poblacion_2020": _fmt_int(m["p2020"]),
+                "distribucion_regional_2020": _fmt(porcentaje(m["p2020"], total[2020])),
+                "variacion_2010_2020": _fmt(
+                    variacion_porcentual(m["p2020"], m["p2010"])
+                ),
+            }
+            for m in filas_mun
+        ]
+        return ctx
 
-        jal_2020 = next(
-            (e for e in iim_estados_2020 if e["entidad_id"] == JALISCO_ID), None
-        )
-        if jal_2020 and jal_2020["iim"] is not None:
-            ctx["de_grado_intensidad_migratoria_jal"] = _grado(jal_2020.get("grado"))
-            ctx["de_ranking_jal_migracion"] = (
-                jal_2020.get("lugar_contexto_nacional") or ND
-            )
-            ctx["de_porcentaje_viviendas_remesas_jal"] = _pct(
-                jal_2020.get("por_viv_remesas")
-            )
-            ctx["de_porcentaje_emigrantes_jal"] = _pct(
-                jal_2020.get("por_viv_emigrantes")
-            )
-            ctx["de_porcentaje_migrantes_circulares_jal"] = _pct(
-                jal_2020.get("por_viv_circ")
-            )
-            ctx["de_porcentaje_migrantes_retorno_jal"] = _pct(
-                jal_2020.get("por_viv_reto")
-            )
-            ctx["de_jal_grado_migracion"] = _grado(jal_2020.get("grado"))
-            ctx["de_jal_lugar_migracion"] = (
-                jal_2020.get("lugar_contexto_nacional") or ND
-            )
-        else:
-            ctx["de_grado_intensidad_migratoria_jal"] = ND
-            ctx["de_ranking_jal_migracion"] = ND
-            ctx["de_porcentaje_viviendas_remesas_jal"] = ND
-            ctx["de_porcentaje_emigrantes_jal"] = ND
-            ctx["de_porcentaje_migrantes_circulares_jal"] = ND
-            ctx["de_porcentaje_migrantes_retorno_jal"] = ND
-            ctx["de_jal_grado_migracion"] = ND
-            ctx["de_jal_lugar_migracion"] = ND
-
-        iim_by_mun_2020 = {m["municipio_id"]: m for m in iim_mun_2020}
-        mun_2020 = iim_by_mun_2020.get(cvegeo)
-        if mun_2020 and mun_2020["iim"] is not None:
-            ctx["de_grado_intensidad_migratoria_mun"] = _grado(mun_2020.get("grado"))
-            ctx["de_ranking_mun_migracion"] = mun_2020.get("lugar_entidad", ND)
-            ctx["de_porcentaje_viviendas_remesas_mun"] = _pct(
-                mun_2020.get("por_viv_remesas")
-            )
-            ctx["de_porcentaje_emigrantes_mun"] = _pct(
-                mun_2020.get("por_viv_emigrantes")
-            )
-            ctx["de_porcentaje_migrantes_circulares_mun"] = _fmt(
-                mun_2020.get("por_viv_circ")
-            )
-            ctx["de_porcentaje_migrantes_retorno_mun"] = _pct(
-                mun_2020.get("por_viv_reto")
-            )
-            ctx["de_grado_intensidad_migratoria"] = ctx[
-                "de_grado_intensidad_migratoria_mun"
+    def _migracion(self, d: dict) -> dict:
+        def filas_region(iim: list[dict]) -> list[dict]:
+            por_id = {r["municipio_id"]: r for r in iim}
+            return [
+                {"municipio": nombre, **por_id.get(14000 + mid, {})}
+                for mid, nombre in self.municipios
             ]
-            ctx["de_ranking_migracion"] = ctx["de_ranking_mun_migracion"]
-            ctx["de_ranking_nacional_mun_migracion"] = (
-                mun_2020.get("lugar_contexto_nacional") or ND
-            )
-        else:
-            ctx["de_grado_intensidad_migratoria_mun"] = ND
-            ctx["de_ranking_mun_migracion"] = ND
-            ctx["de_porcentaje_viviendas_remesas_mun"] = ND
-            ctx["de_porcentaje_emigrantes_mun"] = ND
-            ctx["de_porcentaje_migrantes_circulares_mun"] = ND
-            ctx["de_porcentaje_migrantes_retorno_mun"] = ND
-            ctx["de_grado_intensidad_migratoria"] = ND
-            ctx["de_ranking_migracion"] = ND
-            ctx["de_ranking_nacional_mun_migracion"] = ND
 
-        iim_by_mun_2010 = {m["municipio_id"]: m for m in iim_mun_2010}
-        mun_2010 = iim_by_mun_2010.get(cvegeo)
+        r2020 = filas_region(d["iim_municipios_2020"])
+        r2010 = filas_region(d["iim_municipios_2010"])
 
-        if mun_2010 and mun_2010["iim"] is not None:
-            ctx["de_grado_intensidad_migratoria_anterior_mun"] = _grado(
-                mun_2010.get("grado")
+        # municipios con el grado más alto presente: el del municipio con mayor índice
+        top = maximo(r2020, "iim")
+        con_top = [r for r in r2020 if top and r.get("grado") == top["grado"]]
+        con_top.sort(key=lambda r: r["iim"] or 0, reverse=True)
+        ctx = {
+            "de_listado_municipios_mayor_indice": lista_y(
+                [r["municipio"] for r in con_top]
             )
-            ctx["de_ranking_anterior_mun_migracion"] = mun_2010.get("lugar_entidad", ND)
-            ctx["de_ranking_nacional_mun_migracion_2010"] = (
-                mun_2010.get("lugar_contexto_nacional") or ND
-            )
-            ctx["de_porcentaje_migrantes_circulares_anterior_mun"] = _fmt(
-                mun_2010.get("por_viv_circ")
-            )
-        else:
-            ctx["de_grado_intensidad_migratoria_anterior_mun"] = ND
-            ctx["de_ranking_anterior_mun_migracion"] = ND
-            ctx["de_ranking_nacional_mun_migracion_2010"] = ND
-            ctx["de_porcentaje_migrantes_circulares_anterior_mun"] = ND
+            or ND
+        }
+        for sufijo, campo in (
+            ("remesas", "por_viv_remesas"),
+            ("migrantes", "por_viv_emigrantes"),
+            ("mcirculares", "por_viv_circ"),
+            ("mretorno", "por_viv_reto"),
+        ):
+            m = maximo(r2020, campo)
+            ctx[f"de_municipio_mayor_porc_{sufijo}"] = m["municipio"] if m else ND
+            ctx[f"de_mayor_porc_{sufijo}"] = _fmt(m[campo] if m else None)
 
-        ctx["de_iim_mun_2010"] = (
-            _fmt(mun_2010["iim"], 4)
-            if (mun_2010 and mun_2010.get("iim") is not None)
-            else ND
-        )
-        ctx["de_iim_mun_2020"] = (
-            _fmt(mun_2020["iim"], 4)
-            if (mun_2020 and mun_2020.get("iim") is not None)
-            else ND
-        )
-        ctx["de_viv_totales_mun_2010"] = (
-            _fmt_int(mun_2010["viv_totales"])
-            if (mun_2010 and mun_2010.get("viv_totales"))
-            else ND
-        )
-        ctx["de_viv_totales_mun_2020"] = (
-            _fmt_int(mun_2020["viv_totales"])
-            if (mun_2020 and mun_2020.get("viv_totales"))
-            else ND
-        )
-        ctx["de_por_viv_remesas_mun_2010"] = (
-            _fmt(mun_2010.get("por_viv_remesas")) if mun_2010 else ND
-        )
-        ctx["de_por_viv_remesas_mun_2020"] = (
-            _fmt(mun_2020.get("por_viv_remesas")) if mun_2020 else ND
-        )
-        ctx["de_por_viv_emigrantes_mun_2010"] = (
-            _fmt(mun_2010.get("por_viv_emigrantes")) if mun_2010 else ND
-        )
-        ctx["de_por_viv_emigrantes_mun_2020"] = (
-            _fmt(mun_2020.get("por_viv_emigrantes")) if mun_2020 else ND
-        )
-        ctx["de_por_viv_retorno_mun_2010"] = (
-            _fmt(mun_2010.get("por_viv_reto")) if mun_2010 else ND
-        )
-        ctx["de_por_viv_retorno_mun_2020"] = (
-            _fmt(mun_2020.get("por_viv_reto")) if mun_2020 else ND
-        )
+        for anio, filas in ((2020, r2020), (2010, r2010)):
+            pos_region = ranking({r["municipio"]: r.get("iim") for r in filas})
+            ctx[f"de_tabla_intensidad_migratoria_{anio}_p1"] = [
+                {
+                    "municipio": r["municipio"],
+                    "grado": _grado(r.get("grado")),
+                    "total_viviendas": _fmt_int(r.get("viv_totales")),
+                    "pct_remesas": _fmt(r.get("por_viv_remesas")),
+                    "pct_emigrantes": _fmt(r.get("por_viv_emigrantes")),
+                }
+                for r in filas
+            ]
+            ctx[f"de_tabla_intensidad_migratoria_{anio}_p2"] = [
+                {
+                    "municipio": r["municipio"],
+                    "pct_circulares": _fmt(r.get("por_viv_circ")),
+                    "pct_retorno": _fmt(r.get("por_viv_reto")),
+                    "pos_region": pos_region.get(r["municipio"], ND),
+                    "pos_entidad": r.get("lugar_entidad") or ND,
+                }
+                for r in filas
+            ]
 
         ctx["de_mapa_grado_intensidad_migratoria"] = _mapa_latex(
-            mapa_migracion,
-            f"Grado de Intensidad Migratoria a Estados Unidos en {nombre}"
-            f" y el resto de municipios de Jalisco, {ANIO_CENSO}",
+            MAPA_PLACEHOLDER,
+            "Grado de Intensidad Migratoria a Estados Unidos en la región"
+            f" {self.region.nombre} y el resto de municipios de Jalisco,"
+            f" {ANIO_CENSO}",
             [
                 "CONAPO. Índice de Intensidad Migratoria, 2020.",
                 *FUENTES_MAPA_BASE,
             ],
         )
+        return ctx
 
-        mun_marg_2020 = next(
-            (m for m in marginacion_2020 if m["municipio_id"] == cvegeo), None
-        )
-        mun_marg_2015 = next(
-            (m for m in marginacion_2015 if m["municipio_id"] == cvegeo), None
-        )
-        mun_marg_2010 = next(
-            (m for m in marginacion_2010 if m["municipio_id"] == cvegeo), None
-        )
+    def _pobreza(self, d: dict) -> dict:
+        p2020, p2015 = d["pobreza_jalisco_2020"], d["pobreza_jalisco_2015"]
 
-        def _marg_ranking(municipio_id, marg_list):
-            return next(
-                (
-                    i + 1
-                    for i, m in enumerate(marg_list)
-                    if m["municipio_id"] == municipio_id
-                ),
-                ND,
-            )
-
-        if mun_marg_2020:
-            ctx["de_grado_marginacion_municipio"] = _grado(
-                mun_marg_2020.get("grado_marginacion")
-            )
-            ctx["de_ranking_marginacion_municipio"] = _marg_ranking(
-                cvegeo, marginacion_2020
-            )
-            ctx["de_grado_marginacion"] = ctx["de_grado_marginacion_municipio"]
-            ctx["de_ranking_marginacion"] = ctx["de_ranking_marginacion_municipio"]
-            ctx["de_marg_indice_2020"] = _fmt(
-                mun_marg_2020.get("indice_marginacion"), 2
-            )
-            ctx["de_marg_grado_2020"] = _grado(mun_marg_2020.get("grado_marginacion"))
-            ctx["de_marg_analfabeta_2020"] = _fmt(
-                mun_marg_2020.get("porc_pob15_analfabeta")
-            )
-            ctx["de_marg_analfabeta_pct_2020"] = _fmt(
-                mun_marg_2020.get("porc_pob15_analfabeta")
-            )
-            ctx["de_marg_sin_educ_bas_2020"] = _fmt(
-                mun_marg_2020.get("pob15_sin_educ_bas")
-            )
-            ctx["de_marg_sin_educ_bas_pct_2020"] = _fmt(
-                mun_marg_2020.get("pob15_sin_educ_bas")
-            )
-            ctx["de_marg_sin_drenaje_2020"] = _fmt(
-                mun_marg_2020.get("porc_viv_sin_drenaje_ni_excusado")
-            )
-            ctx["de_marg_sin_drenaje_pct_2020"] = _fmt(
-                mun_marg_2020.get("porc_viv_sin_drenaje_ni_excusado")
-            )
-            ctx["de_marg_sin_energia_2020"] = _fmt(
-                mun_marg_2020.get("porc_viv_sin_energia")
-            )
-            ctx["de_marg_sin_energia_pct_2020"] = _fmt(
-                mun_marg_2020.get("porc_viv_sin_energia")
-            )
-            ctx["de_marg_sin_agua_2020"] = _fmt(
-                mun_marg_2020.get("porc_viv_sin_agua_entubada")
-            )
-            ctx["de_marg_sin_agua_pct_2020"] = _fmt(
-                mun_marg_2020.get("porc_viv_sin_agua_entubada")
-            )
-            ctx["de_marg_piso_tierra_2020"] = _fmt(
-                mun_marg_2020.get("porc_viv_piso_tierra")
-            )
-            ctx["de_marg_piso_tierra_pct_2020"] = _fmt(
-                mun_marg_2020.get("porc_viv_piso_tierra")
-            )
-            ctx["de_marg_hacinamiento_2020"] = _fmt(
-                mun_marg_2020.get("prom_ocup_por_cuarto"), 2
-            )
-            ctx["de_marg_hacinamiento_pct_2020"] = _fmt(
-                mun_marg_2020.get("prom_ocup_por_cuarto")
-            )
-            ctx["de_marg_loc_menos5000_2020"] = _fmt(
-                mun_marg_2020.get("porc_pob_loc_menos5000_hab")
-            )
-            ctx["de_marg_hasta2salmin_2020"] = _fmt(
-                mun_marg_2020.get("pob_ocup_hasta_2_sal_min")
-            )
-            ctx["de_marg_sin_refrigerador_2020"] = _fmt(
-                mun_marg_2020.get("porc_viv_sin_refrigerador")
-            )
-            ctx["de_marg_pos_entidad_2020"] = ctx["de_ranking_marginacion_municipio"]
-            ctx["de_marg_pos_nacional_2020"] = (
-                _fmt_int(mun_marg_2020.get("lugar_contexto_nacional")) or ND
-            )
-        else:
-            ctx["de_grado_marginacion_municipio"] = ND
-            ctx["de_ranking_marginacion_municipio"] = ND
-            ctx["de_grado_marginacion"] = ND
-            ctx["de_ranking_marginacion"] = ND
-            ctx["de_marg_indice_2020"] = ND
-            ctx["de_marg_grado_2020"] = ND
-            ctx["de_marg_analfabeta_2020"] = ND
-            ctx["de_marg_analfabeta_pct_2020"] = ND
-            ctx["de_marg_sin_educ_bas_2020"] = ND
-            ctx["de_marg_sin_educ_bas_pct_2020"] = ND
-            ctx["de_marg_sin_drenaje_2020"] = ND
-            ctx["de_marg_sin_drenaje_pct_2020"] = ND
-            ctx["de_marg_sin_energia_2020"] = ND
-            ctx["de_marg_sin_energia_pct_2020"] = ND
-            ctx["de_marg_sin_agua_2020"] = ND
-            ctx["de_marg_sin_agua_pct_2020"] = ND
-            ctx["de_marg_piso_tierra_2020"] = ND
-            ctx["de_marg_piso_tierra_pct_2020"] = ND
-            ctx["de_marg_hacinamiento_2020"] = ND
-            ctx["de_marg_hacinamiento_pct_2020"] = ND
-            ctx["de_marg_loc_menos5000_2020"] = ND
-            ctx["de_marg_hasta2salmin_2020"] = ND
-            ctx["de_marg_sin_refrigerador_2020"] = ND
-            ctx["de_marg_pos_entidad_2020"] = ND
-            ctx["de_marg_pos_nacional_2020"] = ND
-
-        if mun_marg_2015:
-            ctx["de_marg_indice_2015"] = _fmt(
-                mun_marg_2015.get("indice_marginacion"), 2
-            )
-            ctx["de_marg_grado_2015"] = _grado(mun_marg_2015.get("grado_marginacion"))
-            ctx["de_marg_analfabeta_2015"] = _fmt(
-                mun_marg_2015.get("porc_pob15_analfabeta")
-            )
-            ctx["de_marg_sin_educ_bas_2015"] = _fmt(
-                mun_marg_2015.get("pob15_sin_educ_bas")
-            )
-            ctx["de_marg_sin_drenaje_2015"] = _fmt(
-                mun_marg_2015.get("porc_viv_sin_drenaje_ni_excusado")
-            )
-            ctx["de_marg_sin_energia_2015"] = _fmt(
-                mun_marg_2015.get("porc_viv_sin_energia")
-            )
-            ctx["de_marg_sin_agua_2015"] = _fmt(
-                mun_marg_2015.get("porc_viv_sin_agua_entubada")
-            )
-            ctx["de_marg_piso_tierra_2015"] = _fmt(
-                mun_marg_2015.get("porc_viv_piso_tierra")
-            )
-            ctx["de_marg_hacinamiento_2015"] = _fmt(
-                mun_marg_2015.get("prom_ocup_por_cuarto"), 2
-            )
-            ctx["de_marg_loc_menos5000_2015"] = _fmt(
-                mun_marg_2015.get("porc_pob_loc_menos5000_hab")
-            )
-            ctx["de_marg_hasta2salmin_2015"] = _fmt(
-                mun_marg_2015.get("pob_ocup_hasta_2_sal_min")
-            )
-            ctx["de_marg_pos_entidad_2015"] = _marg_ranking(cvegeo, marginacion_2015)
-            ctx["de_marg_pos_nacional_2015"] = (
-                _fmt_int(mun_marg_2015.get("lugar_contexto_nacional")) or ND
-            )
-            ctx["de_grado_marginacion_intercensal_mun"] = _grado(
-                mun_marg_2015.get("grado_marginacion")
-            )
-            ctx["de_ranking_marginacion_intercensal_mun"] = ctx[
-                "de_marg_pos_entidad_2015"
+        def de_region(filas: list[dict]) -> list[dict]:
+            por_cve = {r["cve_mun"]: r for r in filas}
+            return [
+                por_cve[f"14{mid:03d}"]
+                for mid, _ in self.municipios
+                if f"14{mid:03d}" in por_cve
             ]
-        else:
-            ctx["de_marg_indice_2015"] = ND
-            ctx["de_marg_grado_2015"] = ND
-            ctx["de_marg_analfabeta_2015"] = ND
-            ctx["de_marg_sin_educ_bas_2015"] = ND
-            ctx["de_marg_sin_drenaje_2015"] = ND
-            ctx["de_marg_sin_energia_2015"] = ND
-            ctx["de_marg_sin_agua_2015"] = ND
-            ctx["de_marg_piso_tierra_2015"] = ND
-            ctx["de_marg_hacinamiento_2015"] = ND
-            ctx["de_marg_loc_menos5000_2015"] = ND
-            ctx["de_marg_hasta2salmin_2015"] = ND
-            ctx["de_marg_pos_entidad_2015"] = ND
-            ctx["de_marg_pos_nacional_2015"] = ND
-            ctx["de_grado_marginacion_intercensal_mun"] = ND
-            ctx["de_ranking_marginacion_intercensal_mun"] = ND
 
-        if mun_marg_2010:
-            ctx["de_marg_indice_2010"] = _fmt(
-                mun_marg_2010.get("indice_marginacion"), 2
-            )
-            ctx["de_marg_grado_2010"] = _grado(mun_marg_2010.get("grado_marginacion"))
-            ctx["de_marg_analfabeta_2010"] = _fmt(
-                mun_marg_2010.get("porc_pob15_analfabeta")
-            )
-            ctx["de_marg_sin_educ_bas_2010"] = _fmt(
-                mun_marg_2010.get("pob15_sin_educ_bas")
-            )
-            ctx["de_marg_sin_drenaje_2010"] = _fmt(
-                mun_marg_2010.get("porc_viv_sin_drenaje_ni_excusado")
-            )
-            ctx["de_marg_sin_energia_2010"] = _fmt(
-                mun_marg_2010.get("porc_viv_sin_energia")
-            )
-            ctx["de_marg_sin_agua_2010"] = _fmt(
-                mun_marg_2010.get("porc_viv_sin_agua_entubada")
-            )
-            ctx["de_marg_piso_tierra_2010"] = _fmt(
-                mun_marg_2010.get("porc_viv_piso_tierra")
-            )
-            ctx["de_marg_hacinamiento_2010"] = _fmt(
-                mun_marg_2010.get("prom_ocup_por_cuarto"), 2
-            )
-            ctx["de_marg_loc_menos5000_2010"] = _fmt(
-                mun_marg_2010.get("porc_pob_loc_menos5000_hab")
-            )
-            ctx["de_marg_hasta2salmin_2010"] = _fmt(
-                mun_marg_2010.get("pob_ocup_hasta_2_sal_min")
-            )
-            ctx["de_marg_pos_entidad_2010"] = _marg_ranking(cvegeo, marginacion_2010)
-            ctx["de_marg_pos_nacional_2010"] = (
-                _fmt_int(mun_marg_2010.get("lugar_contexto_nacional")) or ND
-            )
-            ctx["de_grado_marginacion_anterior"] = _grado(
-                mun_marg_2010.get("grado_marginacion")
-            )
-            ctx["de_ranking_marginacion_censo_anterior"] = ctx[
-                "de_marg_pos_entidad_2010"
-            ]
-        else:
-            ctx["de_marg_indice_2010"] = ND
-            ctx["de_marg_grado_2010"] = ND
-            ctx["de_marg_analfabeta_2010"] = ND
-            ctx["de_marg_sin_educ_bas_2010"] = ND
-            ctx["de_marg_sin_drenaje_2010"] = ND
-            ctx["de_marg_sin_energia_2010"] = ND
-            ctx["de_marg_sin_agua_2010"] = ND
-            ctx["de_marg_piso_tierra_2010"] = ND
-            ctx["de_marg_hacinamiento_2010"] = ND
-            ctx["de_marg_loc_menos5000_2010"] = ND
-            ctx["de_marg_hasta2salmin_2010"] = ND
-            ctx["de_marg_pos_entidad_2010"] = ND
-            ctx["de_marg_pos_nacional_2010"] = ND
-            ctx["de_grado_marginacion_anterior"] = ND
-            ctx["de_ranking_marginacion_censo_anterior"] = ND
+        reg = {2020: de_region(p2020), 2015: de_region(p2015)}
 
-        if marginacion_estatal_2020:
-            ctx["de_grado_marginacion_jalisco"] = _grado(
-                marginacion_estatal_2020.get("grado_marginacion")
+        def pct(anio: int, prefijo: str):
+            filas = reg[anio]
+            return porcentaje(
+                suma(r.get(f"{prefijo}_personas") for r in filas),
+                suma(r.get("poblacion") for r in filas),
             )
-            ctx["de_jal_marg_grado"] = _grado(
-                marginacion_estatal_2020.get("grado_marginacion")
-            )
-            ctx["de_jal_poblacion_2020"] = (
-                _fmt_int(marginacion_estatal_2020["pob_total"])
-                if marginacion_estatal_2020.get("pob_total")
-                else ND
-            )
-            ctx["de_jal_marg_lugar_nacional"] = (
-                _fmt_int(marginacion_estatal_2020.get("lugar_contexto_nacional")) or ND
-            )
-            ctx["de_jal_marg_analfabeta"] = _fmt(
-                marginacion_estatal_2020.get("porc_pob15_analfabeta")
-            )
-            ctx["de_jal_marg_sin_educ_bas"] = _fmt(
-                marginacion_estatal_2020.get("pob15_sin_educ_bas")
-            )
-            ctx["de_jal_marg_sin_drenaje"] = _fmt(
-                marginacion_estatal_2020.get("porc_viv_sin_drenaje_ni_excusado")
-            )
-            ctx["de_jal_marg_sin_energia"] = _fmt(
-                marginacion_estatal_2020.get("porc_viv_sin_energia")
-            )
-            ctx["de_jal_marg_sin_agua"] = _fmt(
-                marginacion_estatal_2020.get("porc_viv_sin_agua_entubada")
-            )
-            ctx["de_jal_marg_piso_tierra"] = _fmt(
-                marginacion_estatal_2020.get("porc_viv_piso_tierra")
-            )
-            ctx["de_jal_marg_hacinamiento"] = _fmt(
-                marginacion_estatal_2020.get("porc_viv_con_hacinamiento")
-            )
-            ctx["de_jal_marg_sin_refrigerador"] = _fmt(
-                marginacion_estatal_2020.get("porc_viv_sin_refrigerador")
-            )
-        else:
-            ctx["de_grado_marginacion_jalisco"] = ND
-            ctx["de_jal_marg_grado"] = ND
-            ctx["de_jal_poblacion_2020"] = ND
-            ctx["de_jal_marg_lugar_nacional"] = ND
-            ctx["de_jal_marg_analfabeta"] = ND
-            ctx["de_jal_marg_sin_educ_bas"] = ND
-            ctx["de_jal_marg_sin_drenaje"] = ND
-            ctx["de_jal_marg_sin_energia"] = ND
-            ctx["de_jal_marg_sin_agua"] = ND
-            ctx["de_jal_marg_piso_tierra"] = ND
-            ctx["de_jal_marg_hacinamiento"] = ND
-            ctx["de_jal_marg_sin_refrigerador"] = ND
-        ctx["de_mapa_indice_marginacion_municipio"] = _mapa_latex(
-            mapa_marginacion,
-            f"Grado de marginación en {nombre}"
-            f" y el resto de municipios de Jalisco, {ANIO_CENSO}",
-            [
-                "CONAPO. Grado de Marginación, 2020.",
-                *FUENTES_MAPA_BASE,
-            ],
-        )
 
-        marg_by_cvegeo = {str(loc["cvegeo"]): loc for loc in marginacion_localidades}
+        def personas(anio: int, prefijo: str):
+            return suma(r.get(f"{prefijo}_personas") for r in reg[anio])
 
-        def _loc_val(marg, key, fn):
-            if marg is None:
-                return DASH
-            value = marg.get(key)
-            return DASH if value is None else fn(value)
-
-        top5_locs = localidades_2020[:5]
-        hay_datos_faltantes = False
-        locs_ctx = []
-        for loc in top5_locs:
-            marg = marg_by_cvegeo.get(str(loc["clave"]))
-            sin_datos = marg is None
-            if sin_datos:
-                hay_datos_faltantes = True
-            cvegeo = marg["cvegeo"] if marg else str(loc["clave"])
-            locs_ctx.append(
-                {
-                    "clave": cvegeo,
-                    "nombre": loc["localidad"],
-                    "grado": _loc_val(marg, "grado_marginacion", lambda v: v.lower()),
-                    "analfabeta": _loc_val(marg, "porc_pob15_analfabeta", _fmt),
-                    "sin_educ_bas": _loc_val(marg, "porc_pob15_sin_educ_basica", _fmt),
-                    "sin_drenaje": _loc_val(
-                        marg, "porc_viv_sin_drenaje_ni_excusado", _fmt
-                    ),
-                    "sin_energia": _loc_val(marg, "porc_viv_sin_energia", _fmt),
-                    "sin_agua": _loc_val(marg, "porc_viv_sin_agua_entubada", _fmt),
-                    "piso_tierra": _loc_val(marg, "porc_viv_piso_tierra", _fmt),
-                    "hacinamiento": _loc_val(marg, "prom_ocup_por_cuarto", _fmt),
-                    "sin_refrigerador": _loc_val(
-                        marg, "porc_viv_sin_refrigerador", _fmt
-                    ),
-                }
-            )
-        ctx["de_localidades_marginacion"] = locs_ctx
-        ctx["de_localidades_marginacion_tiene_na"] = rows_have_na(locs_ctx)
-        ctx["de_localidades_hay_datos_faltantes"] = hay_datos_faltantes
-
-        pobreza_2020 = input_data.get("pobreza_2020") or {}
-        pobreza_2015 = input_data.get("pobreza_2015") or {}
-        pobreza_jalisco_2020 = input_data.get("pobreza_jalisco_2020") or []
-        pobreza_por_entidad_2020 = input_data.get("pobreza_por_entidad_2020") or []
-
-        def _get_field(data, key, fn=_fmt):
-            return fn(data.get(key))
-
-        ent_pob_rank = {
-            r["cve_ent"]: i + 1
-            for i, r in enumerate(
-                sorted(
-                    [
-                        r
-                        for r in pobreza_por_entidad_2020
-                        if r.get("pobreza_porcentaje") is not None
-                    ],
-                    key=lambda r: r["pobreza_porcentaje"],
-                )
-            )
-        }
-        ent_pob_ext_rank = {
-            r["cve_ent"]: i + 1
-            for i, r in enumerate(
-                sorted(
-                    [
-                        r
-                        for r in pobreza_por_entidad_2020
-                        if r.get("pobreza_ext_porcentaje") is not None
-                    ],
-                    key=lambda r: r["pobreza_ext_porcentaje"],
-                )
-            )
-        }
-        jal_ent = next(
-            (r for r in pobreza_por_entidad_2020 if r["cve_ent"] == "14"), None
-        )
-        ctx["de_pobreza_jal_pct"] = (
-            _fmt(jal_ent["pobreza_porcentaje"]) if jal_ent else ND
-        )
-        ctx["de_pobreza_jal_ext_pct"] = (
-            _fmt(jal_ent["pobreza_ext_porcentaje"]) if jal_ent else ND
-        )
-        ctx["de_ranking_pobreza_jal"] = ent_pob_rank.get("14", ND)
-        ctx["de_ranking_pobreza_ext_jal"] = ent_pob_ext_rank.get("14", ND)
-
-        pob_by_cve = {r["cve_mun"]: r for r in pobreza_jalisco_2020}
-        pob_rank = {
-            r["cve_mun"]: i + 1
-            for i, r in enumerate(
-                sorted(
-                    [
-                        r
-                        for r in pobreza_jalisco_2020
-                        if r.get("pobreza_porcentaje") is not None
-                    ],
-                    key=lambda r: r["pobreza_porcentaje"],
-                    reverse=True,
-                )
-            )
-        }
-        pob_ext_rank = {
-            r["cve_mun"]: i + 1
-            for i, r in enumerate(
-                sorted(
-                    [
-                        r
-                        for r in pobreza_jalisco_2020
-                        if r.get("pobreza_ext_porcentaje") is not None
-                    ],
-                    key=lambda r: r["pobreza_ext_porcentaje"],
-                    reverse=True,
-                )
-            )
+        ctx = {
+            "de_porc_pobreza_region": _fmt(pct(2020, "pobreza")),
+            "de_porc_vulnerables_carencias": _fmt(pct(2020, "vul_carencia")),
+            "de_porc_vulnerables_ingresos": _fmt(pct(2020, "vul_ingreso")),
+            "de_porc_nopobre_novulnerable": _fmt(pct(2020, "no_pobre")),
+            "de_porc_pobreza_extrema_2020": _fmt(pct(2020, "pobreza_ext")),
+            "de_porc_pobreza_extrema_2015": _fmt(pct(2015, "pobreza_ext")),
+            "de_porc_pobreza_moderada_2020": _fmt(pct(2020, "pobreza_mod")),
+            "de_porc_pobreza_moderada_2015": _fmt(pct(2015, "pobreza_mod")),
+            "de_pobreza_region_pct_2015": _fmt(pct(2015, "pobreza")),
+            "de_pobreza_region_pct_2020": _fmt(pct(2020, "pobreza")),
+            "de_pobreza_region_var_pp": _fmt(
+                variacion(pct(2020, "pobreza"), pct(2015, "pobreza"))
+            ),
         }
 
-        region_ids = {int(m["id"]) for m in get_same_region(str(cve_mun))}
-        marg_by_mun = {m["municipio_id"]: m for m in marginacion_2020}
-        iim_by_mun = iim_by_mun_2020
-        ctx["de_region_municipios"] = [
+        ctx["de_tabla_indicadores_pobreza"] = [
             {
-                "clave": f"14{int(rid):03d}",
-                "nombre": next(
-                    m["municipio"]
-                    for m in get_same_region(str(cve_mun))
-                    if int(m["id"]) == rid
-                ),
-                "poblacion": _fmt_int(marg_by_mun[14000 + rid]["pob_total"])
-                if (14000 + rid) in marg_by_mun
-                and marg_by_mun[14000 + rid].get("pob_total")
-                else ND,
-                "grado_marginacion": _grado(
-                    marg_by_mun.get(14000 + rid, {}).get("grado_marginacion")
-                ),
-                "lugar_marginacion": _marg_ranking(14000 + rid, marginacion_2020)
-                if (14000 + rid) in marg_by_mun
-                else ND,
-                "grado_migracion": _grado(iim_by_mun.get(14000 + rid, {}).get("grado")),
-                "lugar_migracion": iim_by_mun.get(14000 + rid, {}).get(
-                    "lugar_entidad", ND
-                ),
-                "pobreza_pct": _fmt(
-                    pob_by_cve.get(f"14{int(rid):03d}", {}).get("pobreza_porcentaje")
-                ),
-                "pobreza_lugar": pob_rank.get(f"14{int(rid):03d}", ND),
-                "pobreza_ext_pct": _fmt(
-                    pob_by_cve.get(f"14{int(rid):03d}", {}).get(
-                        "pobreza_ext_porcentaje"
-                    )
-                ),
-                "pobreza_ext_lugar": pob_ext_rank.get(f"14{int(rid):03d}", ND),
+                "titulo": titulo,
+                "filas": [
+                    {
+                        "indicador": nombre,
+                        "pct_2015": _fmt(pct(2015, prefijo)),
+                        "pct_2020": _fmt(pct(2020, prefijo)),
+                        "personas_2015": _fmt_int(personas(2015, prefijo)),
+                        "personas_2020": _fmt_int(personas(2020, prefijo)),
+                    }
+                    for nombre, prefijo in indicadores
+                ],
             }
-            for rid in sorted(region_ids)
-            if rid != cve_mun
+            for titulo, indicadores in INDICADORES_POBREZA
         ]
 
-        ctx["de_porcentaje_pobreza"] = _get_field(
-            pobreza_2020, "pobreza_porcentaje", _pct
-        )
-        ctx["de_tabla_pobreza_pct"] = _get_field(
-            pobreza_2020, "pobreza_porcentaje", _fmt
-        )
-        ctx["de_tabla_pobreza_ext_pct"] = _get_field(
-            pobreza_2020, "pobreza_ext_porcentaje", _fmt
-        )
-        ctx["de_poblacion_pobreza"] = _get_field(
-            pobreza_2020, "pobreza_personas", _fmt_int
-        )
-        ctx["de_porcentaje_vulnerabilidad_carencias"] = _get_field(
-            pobreza_2020, "vul_carencia_porcentaje", _pct
-        )
-        ctx["de_poblacion_vulnerabilidad_carencias"] = _get_field(
-            pobreza_2020, "vul_carencia_personas", _fmt_int
-        )
-        ctx["de_porcentaje_vulnerabilidad_ingresos"] = _get_field(
-            pobreza_2020, "vul_ingreso_porcentaje", _pct
-        )
-        ctx["de_porcentaje_no_pobre_no_vulnerable"] = _get_field(
-            pobreza_2020, "no_pobre_porcentaje", _pct
-        )
-        ctx["de_porcentaje_pobreza_extrema"] = _get_field(
-            pobreza_2020, "pobreza_ext_porcentaje", _pct
-        )
-        ctx["de_porcentaje_pobreza_extrema_intercensal"] = _get_field(
-            pobreza_2015, "pobreza_ext_porcentaje", _pct
-        )
-        ctx["de_porcentaje_pobreza_moderada"] = _get_field(
-            pobreza_2020, "pobreza_mod_porcentaje", _pct
-        )
-        ctx["de_poblacion_pobreza_moderada"] = _get_field(
-            pobreza_2020, "pobreza_mod_personas", _fmt_int
-        )
-        ctx["de_porcentaje_pobreza_moderada_intercensal"] = _get_field(
-            pobreza_2015, "pobreza_mod_porcentaje", _pct
-        )
-        ctx["de_poblacion_pobreza_moderada_intercensal"] = _get_field(
-            pobreza_2015, "pobreza_mod_personas", _fmt_int
-        )
-
-        ctx["de_pobreza_pct_2015"] = _get_field(pobreza_2015, "pobreza_porcentaje")
-        ctx["de_pobreza_pct_2020"] = _get_field(pobreza_2020, "pobreza_porcentaje")
-        ctx["de_pobreza_prs_2015"] = _get_field(
-            pobreza_2015, "pobreza_personas", _fmt_int
-        )
-        ctx["de_pobreza_prs_2020"] = _get_field(
-            pobreza_2020, "pobreza_personas", _fmt_int
-        )
-        ctx["de_pobreza_prom_2015"] = _get_field(pobreza_2015, "pobreza_promedio", _fmt)
-        ctx["de_pobreza_prom_2020"] = _get_field(pobreza_2020, "pobreza_promedio", _fmt)
-
-        ctx["de_pobreza_mod_pct_2015"] = _get_field(
-            pobreza_2015, "pobreza_mod_porcentaje"
-        )
-        ctx["de_pobreza_mod_pct_2020"] = _get_field(
-            pobreza_2020, "pobreza_mod_porcentaje"
-        )
-        ctx["de_pobreza_mod_prs_2015"] = _get_field(
-            pobreza_2015, "pobreza_mod_personas", _fmt_int
-        )
-        ctx["de_pobreza_mod_prs_2020"] = _get_field(
-            pobreza_2020, "pobreza_mod_personas", _fmt_int
-        )
-        ctx["de_pobreza_mod_prom_2015"] = _get_field(
-            pobreza_2015, "pobreza_mod_promedio", _fmt
-        )
-        ctx["de_pobreza_mod_prom_2020"] = _get_field(
-            pobreza_2020, "pobreza_mod_promedio", _fmt
-        )
-
-        ctx["de_pobreza_ext_pct_2015"] = _get_field(
-            pobreza_2015, "pobreza_ext_porcentaje"
-        )
-        ctx["de_pobreza_ext_pct_2020"] = _get_field(
-            pobreza_2020, "pobreza_ext_porcentaje"
-        )
-        ctx["de_pobreza_ext_prs_2015"] = _get_field(
-            pobreza_2015, "pobreza_ext_personas", _fmt_int
-        )
-        ctx["de_pobreza_ext_prs_2020"] = _get_field(
-            pobreza_2020, "pobreza_ext_personas", _fmt_int
-        )
-        ctx["de_pobreza_ext_prom_2015"] = _get_field(
-            pobreza_2015, "pobreza_ext_promedio", _fmt
-        )
-        ctx["de_pobreza_ext_prom_2020"] = _get_field(
-            pobreza_2020, "pobreza_ext_promedio", _fmt
-        )
-
-        ctx["de_vul_carencia_pct_2015"] = _get_field(
-            pobreza_2015, "vul_carencia_porcentaje"
-        )
-        ctx["de_vul_carencia_pct_2020"] = _get_field(
-            pobreza_2020, "vul_carencia_porcentaje"
-        )
-        ctx["de_vul_carencia_prs_2015"] = _get_field(
-            pobreza_2015, "vul_carencia_personas", _fmt_int
-        )
-        ctx["de_vul_carencia_prs_2020"] = _get_field(
-            pobreza_2020, "vul_carencia_personas", _fmt_int
-        )
-        ctx["de_vul_carencia_prom_2015"] = _get_field(
-            pobreza_2015, "vul_carencia_promedio", _fmt
-        )
-        ctx["de_vul_carencia_prom_2020"] = _get_field(
-            pobreza_2020, "vul_carencia_promedio", _fmt
-        )
-
-        ctx["de_vul_ingreso_pct_2015"] = _get_field(
-            pobreza_2015, "vul_ingreso_porcentaje"
-        )
-        ctx["de_vul_ingreso_pct_2020"] = _get_field(
-            pobreza_2020, "vul_ingreso_porcentaje"
-        )
-        ctx["de_vul_ingreso_prs_2015"] = _get_field(
-            pobreza_2015, "vul_ingreso_personas", _fmt_int
-        )
-        ctx["de_vul_ingreso_prs_2020"] = _get_field(
-            pobreza_2020, "vul_ingreso_personas", _fmt_int
-        )
-
-        ctx["de_no_pobre_pct_2015"] = _get_field(pobreza_2015, "no_pobre_porcentaje")
-        ctx["de_no_pobre_pct_2020"] = _get_field(pobreza_2020, "no_pobre_porcentaje")
-        ctx["de_no_pobre_prs_2015"] = _get_field(
-            pobreza_2015, "no_pobre_personas", _fmt_int
-        )
-        ctx["de_no_pobre_prs_2020"] = _get_field(
-            pobreza_2020, "no_pobre_personas", _fmt_int
-        )
-
-        ctx["de_al_1_car_pct_2015"] = _get_field(pobreza_2015, "al_1_car_porcentaje")
-        ctx["de_al_1_car_pct_2020"] = _get_field(pobreza_2020, "al_1_car_porcentaje")
-        ctx["de_al_1_car_prs_2015"] = _get_field(
-            pobreza_2015, "al_1_car_personas", _fmt_int
-        )
-        ctx["de_al_1_car_prs_2020"] = _get_field(
-            pobreza_2020, "al_1_car_personas", _fmt_int
-        )
-        ctx["de_al_1_car_prom_2015"] = _get_field(
-            pobreza_2015, "al_1_car_promedio", _fmt
-        )
-        ctx["de_al_1_car_prom_2020"] = _get_field(
-            pobreza_2020, "al_1_car_promedio", _fmt
-        )
-
-        ctx["de_tres_mas_car_pct_2015"] = _get_field(
-            pobreza_2015, "tres_mas_car_porcentaje"
-        )
-        ctx["de_tres_mas_car_pct_2020"] = _get_field(
-            pobreza_2020, "tres_mas_car_porcentaje"
-        )
-        ctx["de_tres_mas_car_prs_2015"] = _get_field(
-            pobreza_2015, "tres_mas_car_personas", _fmt_int
-        )
-        ctx["de_tres_mas_car_prs_2020"] = _get_field(
-            pobreza_2020, "tres_mas_car_personas", _fmt_int
-        )
-        ctx["de_tres_mas_car_prom_2015"] = _get_field(
-            pobreza_2015, "tres_mas_car_promedio", _fmt
-        )
-        ctx["de_tres_mas_car_prom_2020"] = _get_field(
-            pobreza_2020, "tres_mas_car_promedio", _fmt
-        )
-
-        ctx["de_rez_edu_pct_2015"] = _get_field(pobreza_2015, "rez_edu_porcentaje")
-        ctx["de_rez_edu_pct_2020"] = _get_field(pobreza_2020, "rez_edu_porcentaje")
-        ctx["de_rez_edu_prs_2015"] = _get_field(
-            pobreza_2015, "rez_edu_personas", _fmt_int
-        )
-        ctx["de_rez_edu_prs_2020"] = _get_field(
-            pobreza_2020, "rez_edu_personas", _fmt_int
-        )
-        ctx["de_rez_edu_prom_2015"] = _get_field(pobreza_2015, "rez_edu_promedio", _fmt)
-        ctx["de_rez_edu_prom_2020"] = _get_field(pobreza_2020, "rez_edu_promedio", _fmt)
-
-        ctx["de_car_salud_pct_2015"] = _get_field(pobreza_2015, "car_salud_porcentaje")
-        ctx["de_car_salud_pct_2020"] = _get_field(pobreza_2020, "car_salud_porcentaje")
-        ctx["de_car_salud_prs_2015"] = _get_field(
-            pobreza_2015, "car_salud_personas", _fmt_int
-        )
-        ctx["de_car_salud_prs_2020"] = _get_field(
-            pobreza_2020, "car_salud_personas", _fmt_int
-        )
-        ctx["de_car_salud_prom_2015"] = _get_field(
-            pobreza_2015, "car_salud_promedio", _fmt
-        )
-        ctx["de_car_salud_prom_2020"] = _get_field(
-            pobreza_2020, "car_salud_promedio", _fmt
-        )
-
-        ctx["de_car_seg_soc_pct_2015"] = _get_field(
-            pobreza_2015, "car_seg_soc_porcentaje"
-        )
-        ctx["de_car_seg_soc_pct_2020"] = _get_field(
-            pobreza_2020, "car_seg_soc_porcentaje"
-        )
-        ctx["de_car_seg_soc_prs_2015"] = _get_field(
-            pobreza_2015, "car_seg_soc_personas", _fmt_int
-        )
-        ctx["de_car_seg_soc_prs_2020"] = _get_field(
-            pobreza_2020, "car_seg_soc_personas", _fmt_int
-        )
-        ctx["de_car_seg_soc_prom_2015"] = _get_field(
-            pobreza_2015, "car_seg_soc_promedio", _fmt
-        )
-        ctx["de_car_seg_soc_prom_2020"] = _get_field(
-            pobreza_2020, "car_seg_soc_promedio", _fmt
-        )
-
-        ctx["de_car_viv_pct_2015"] = _get_field(pobreza_2015, "car_viv_porcentaje")
-        ctx["de_car_viv_pct_2020"] = _get_field(pobreza_2020, "car_viv_porcentaje")
-        ctx["de_car_viv_prs_2015"] = _get_field(
-            pobreza_2015, "car_viv_personas", _fmt_int
-        )
-        ctx["de_car_viv_prs_2020"] = _get_field(
-            pobreza_2020, "car_viv_personas", _fmt_int
-        )
-        ctx["de_car_viv_prom_2015"] = _get_field(pobreza_2015, "car_viv_promedio", _fmt)
-        ctx["de_car_viv_prom_2020"] = _get_field(pobreza_2020, "car_viv_promedio", _fmt)
-
-        ctx["de_car_sbv_pct_2015"] = _get_field(pobreza_2015, "car_sbv_porcentaje")
-        ctx["de_car_sbv_pct_2020"] = _get_field(pobreza_2020, "car_sbv_porcentaje")
-        ctx["de_car_sbv_prs_2015"] = _get_field(
-            pobreza_2015, "car_sbv_personas", _fmt_int
-        )
-        ctx["de_car_sbv_prs_2020"] = _get_field(
-            pobreza_2020, "car_sbv_personas", _fmt_int
-        )
-        ctx["de_car_sbv_prom_2015"] = _get_field(pobreza_2015, "car_sbv_promedio", _fmt)
-        ctx["de_car_sbv_prom_2020"] = _get_field(pobreza_2020, "car_sbv_promedio", _fmt)
-
-        ctx["de_car_ali_pct_2015"] = _get_field(pobreza_2015, "car_ali_porcentaje")
-        ctx["de_car_ali_pct_2020"] = _get_field(pobreza_2020, "car_ali_porcentaje")
-        ctx["de_car_ali_prs_2015"] = _get_field(
-            pobreza_2015, "car_ali_personas", _fmt_int
-        )
-        ctx["de_car_ali_prs_2020"] = _get_field(
-            pobreza_2020, "car_ali_personas", _fmt_int
-        )
-        ctx["de_car_ali_prom_2015"] = _get_field(pobreza_2015, "car_ali_promedio", _fmt)
-        ctx["de_car_ali_prom_2020"] = _get_field(pobreza_2020, "car_ali_promedio", _fmt)
-
-        ctx["de_lpei_pct_2015"] = _get_field(pobreza_2015, "lpei_porcentaje")
-        ctx["de_lpei_pct_2020"] = _get_field(pobreza_2020, "lpei_porcentaje")
-        ctx["de_lpei_prs_2015"] = _get_field(pobreza_2015, "lpei_personas", _fmt_int)
-        ctx["de_lpei_prs_2020"] = _get_field(pobreza_2020, "lpei_personas", _fmt_int)
-        ctx["de_lpei_prom_2015"] = _get_field(pobreza_2015, "lpei_promedio", _fmt)
-        ctx["de_lpei_prom_2020"] = _get_field(pobreza_2020, "lpei_promedio", _fmt)
-
-        ctx["de_lpi_pct_2015"] = _get_field(pobreza_2015, "lpi_porcentaje")
-        ctx["de_lpi_pct_2020"] = _get_field(pobreza_2020, "lpi_porcentaje")
-        ctx["de_lpi_prs_2015"] = _get_field(pobreza_2015, "lpi_personas", _fmt_int)
-        ctx["de_lpi_prs_2020"] = _get_field(pobreza_2020, "lpi_personas", _fmt_int)
-        ctx["de_lpi_prom_2015"] = _get_field(pobreza_2015, "lpi_promedio", _fmt)
-        ctx["de_lpi_prom_2020"] = _get_field(pobreza_2020, "lpi_promedio", _fmt)
+        # lugar entre los 125 municipios por porcentaje de pobreza (1 = mayor)
+        lugar = {
+            anio: ranking({r["cve_mun"]: r.get("pobreza_porcentaje") for r in filas})
+            for anio, filas in ((2020, p2020), (2015, p2015))
+        }
+        por_cve = {
+            anio: {r["cve_mun"]: r for r in filas}
+            for anio, filas in ((2020, p2020), (2015, p2015))
+        }
+        tabla = []
+        for mid, nombre in self.municipios:
+            cve = f"14{mid:03d}"
+            v15 = por_cve[2015].get(cve, {}).get("pobreza_porcentaje")
+            v20 = por_cve[2020].get(cve, {}).get("pobreza_porcentaje")
+            tabla.append(
+                {
+                    "clave": cve,
+                    "municipio": nombre,
+                    "pct_2015": _fmt(v15),
+                    "lugar_2015": lugar[2015].get(cve, ND),
+                    "pct_2020": _fmt(v20),
+                    "lugar_2020": lugar[2020].get(cve, ND),
+                    "var_pp": _fmt(variacion(v20, v15)),
+                }
+            )
+        ctx["de_tabla_pobreza_municipios"] = tabla
 
         ctx["de_mapa_porcentaje_pobreza_multidimensional"] = _mapa_latex(
-            mapa_pobreza,
-            f"Porcentaje de población en situación de pobreza multidimensional"
-            f" en {nombre} y el resto de municipios de Jalisco, {ANIO_CENSO}",
+            MAPA_PLACEHOLDER,
+            "Porcentaje de población en situación de pobreza multidimensional"
+            f" en la región {self.region.nombre} y el resto de municipios de"
+            f" Jalisco, {ANIO_CENSO}",
             [
                 "CONEVAL. Medición de la pobreza a nivel municipal, 2020.",
                 *FUENTES_MAPA_BASE,
             ],
             label="mapa_pobreza_multidimensional",
         )
-
-        total_estatal = input_data.get("total_estatal_2020")
-        ctx["de_porcentaje_poblacion"] = (
-            _pct(total_2020 / total_estatal * 100)
-            if (total_2020 and total_estatal)
-            else ND
-        )
-        ctx["de_ranking_pobreza_multidimensional"] = pob_rank.get(
-            f"14{cve_mun:03d}", ND
-        )
-        ctx["de_ranking_pobreza_extrema"] = pob_ext_rank.get(f"14{cve_mun:03d}", ND)
-
-        Logger.info("Demografía: análisis completo")
         return ctx
+
+    def _marginacion(self, d: dict) -> dict:
+        filas = d["marginacion_jalisco_2020"]
+        por_id = {r["municipio_id"]: r for r in filas}
+        # lugar entre los 125 municipios por índice (1 = mayor marginación)
+        pos_entidad = ranking(
+            {r["municipio_id"]: r.get("indice_marginacion") for r in filas}
+        )
+
+        p1, b1, b2 = [], [], []
+        for mid, nombre in self.municipios:
+            cvegeo = 14000 + mid
+            r = por_id.get(cvegeo, {})
+            base = {"clave": f"14{mid:03d}", "municipio": nombre}
+            p1.append(
+                {
+                    **base,
+                    "indice": _fmt(r.get("indice_marginacion")),
+                    "pos_entidad": pos_entidad.get(cvegeo, ND),
+                    "pos_nacional": r.get("lugar_contexto_nacional") or ND,
+                    "grado": _grado(r.get("grado_marginacion")),
+                }
+            )
+            b1.append(
+                {
+                    **base,
+                    "pct_analfabeta": _fmt(r.get("porc_pob15_analfabeta")),
+                    "pct_sin_educacion_basica": _fmt(r.get("pob15_sin_educ_bas")),
+                    "pct_sin_drenaje": _fmt(r.get("porc_viv_sin_drenaje_ni_excusado")),
+                    "pct_sin_energia_electrica": _fmt(r.get("porc_viv_sin_energia")),
+                }
+            )
+            b2.append(
+                {
+                    **base,
+                    "pct_sin_agua": _fmt(r.get("porc_viv_sin_agua_entubada")),
+                    "pct_piso_tierra": _fmt(r.get("porc_viv_piso_tierra")),
+                    "pct_hacinamiento": _fmt(r.get("prom_ocup_por_cuarto")),
+                    "pct_sin_refrigerador": _fmt(r.get("porc_viv_sin_refrigerador")),
+                }
+            )
+        return {
+            "de_tabla_marginacion_p1": p1,
+            "de_tabla_marginacion_p2_b1": b1,
+            "de_tabla_marginacion_p2_b2": b2,
+            "de_mapa_indice_marginacion_municipio": _mapa_latex(
+                MAPA_PLACEHOLDER,
+                f"Grado de marginación en la región {self.region.nombre}"
+                f" y el resto de municipios de Jalisco, {ANIO_CENSO}",
+                [
+                    "CONAPO. Grado de Marginación, 2020.",
+                    *FUENTES_MAPA_BASE,
+                ],
+            ),
+        }
