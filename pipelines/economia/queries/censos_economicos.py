@@ -8,45 +8,50 @@ def _vista_municipal(anio: int) -> str:
     return f"vw_economico_municipal_{anio - 1}"
 
 
-def get_vacb_por_subsector(session: Session, cve_mun: int, anio: int):
+def get_vacb_por_subsector(session: Session, cve_muns: list[int], anio: int):
     if anio not in ANIOS_VALIDOS:
         return []
 
     stmt = text(f"""
         SELECT
+            cve_mun,
             actividad_codigo AS codigo,
             actividad AS subsector,
-            SUM(valor_agregado_censal_bruto_mdp) AS vacb
+            valor_agregado_censal_bruto_mdp AS vacb
         FROM {_vista_municipal(anio)}
         WHERE cve_ent = 14
-          AND cve_mun = :cve_mun
+          AND cve_mun = ANY(:cve_muns)
           AND estrato_id = 1
           AND LENGTH(actividad_codigo) = 3
           AND valor_agregado_censal_bruto_mdp IS NOT NULL
-        GROUP BY actividad_codigo, actividad
-        ORDER BY vacb DESC NULLS LAST
     """)
 
-    rows = session.execute(stmt, {"cve_mun": cve_mun}).fetchall()
+    rows = session.execute(stmt, {"cve_muns": cve_muns}).fetchall()
     return [
-        {"codigo": r.codigo, "subsector": r.subsector, "vacb": r.vacb}
+        {
+            "cve_mun": r.cve_mun,
+            "codigo": r.codigo,
+            "subsector": r.subsector,
+            "vacb": float(r.vacb),
+        }
         for r in rows
-        if r.vacb is not None
     ]
 
 
-def get_vacb_total(session: Session, cve_mun: int, anio: int):
+def get_vacb_total(session: Session, cve_muns: list[int], anio: int):
+    """VACB total por municipio ({cve_mun: vacb}); los confidenciales no aparecen."""
     if anio not in ANIOS_VALIDOS:
-        return None
+        return {}
 
     stmt = text(f"""
-        SELECT valor_agregado_censal_bruto_mdp AS vacb_total
+        SELECT cve_mun, valor_agregado_censal_bruto_mdp AS vacb_total
         FROM {_vista_municipal(anio)}
         WHERE cve_ent = 14
-          AND cve_mun = :cve_mun
+          AND cve_mun = ANY(:cve_muns)
           AND estrato_id = 1
           AND actividad_codigo IS NULL
+          AND valor_agregado_censal_bruto_mdp IS NOT NULL
     """)
 
-    row = session.execute(stmt, {"cve_mun": cve_mun}).fetchone()
-    return row.vacb_total if row and row.vacb_total is not None else None
+    rows = session.execute(stmt, {"cve_muns": cve_muns}).fetchall()
+    return {r.cve_mun: float(r.vacb_total) for r in rows}
