@@ -1,6 +1,7 @@
 from core.utils.regions import get_region_by_clave
 from pipelines.demografia.analizer import Analizer
 from pipelines.demografia.helpers.regional import (
+    frase_mayor_intensidad,
     lista_y,
     maximo,
     ordinal,
@@ -73,3 +74,15 @@ def test_analizer_sin_datos_no_falla():
     assert ctx["de_region_nombre"] == region.nombre
     assert len(ctx["de_tabla_municipios_poblacion"]) == len(region.municipios)
     assert len(ctx["de_tabla_indicadores_pobreza"]) == 4
+
+
+def test_frase_mayor_intensidad_singular_y_plural():
+    assert (
+        frase_mayor_intensidad(["Huejuquilla el Alto"])
+        == "el municipio de Huejuquilla el Alto es el que presenta"
+    )
+    assert (
+        frase_mayor_intensidad(["A", "B", "C"])
+        == "los municipios de A, B y C son los que presentan"
+    )
+    assert frase_mayor_intensidad([]).startswith("no hay datos")

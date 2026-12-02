@@ -5,7 +5,7 @@ from core.pipelines.stage import Stage
 from core.utils.logger import Logger
 from core.utils.regions import Region, get_all_regions
 from pipelines.demografia.helpers.regional import (
-    lista_y,
+    frase_mayor_intensidad,
     maximo,
     ordinal,
     porcentaje,
@@ -248,10 +248,9 @@ class Analizer(Stage):
         con_top = [r for r in con_lugar if top and r.get("grado") == top["grado"]]
         con_top.sort(key=lambda r: r["lugar_entidad"])
         ctx = {
-            "de_listado_municipios_mayor_indice": lista_y(
+            "de_frase_mayor_intensidad": frase_mayor_intensidad(
                 [r["municipio"] for r in con_top]
             )
-            or ND
         }
         for sufijo, campo in (
             ("remesas", "por_viv_remesas"),

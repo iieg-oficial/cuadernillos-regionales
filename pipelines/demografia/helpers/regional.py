@@ -58,6 +58,15 @@ def lista_y(items: list[str]) -> str:
     return f"{', '.join(items[:-1])} y {items[-1]}"
 
 
+def frase_mayor_intensidad(municipios: list[str]) -> str:
+    """Sujeto de la oración '… mayor intensidad migratoria' en singular o plural."""
+    if not municipios:
+        return "no hay datos para identificar al municipio que presenta"
+    if len(municipios) == 1:
+        return f"el municipio de {municipios[0]} es el que presenta"
+    return f"los municipios de {lista_y(municipios)} son los que presentan"
+
+
 def maximo(filas: list[dict], campo: str) -> dict | None:
     """Fila con el mayor valor no nulo de `campo`."""
     con_valor = [f for f in filas if f.get(campo) is not None]

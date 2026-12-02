@@ -77,7 +77,7 @@ Fuente: CONAPO, Índice de Intensidad Migratoria 2010 y 2020 (`get_iim_jalisco`)
 
 | Variable | Cálculo |
 |---|---|
-| `de_listado_municipios_mayor_indice` | Municipio de la región con menor `lugar_entidad` (2020); se listan todos los de la región con su mismo grado, unidos "A, B y C" |
+| `de_frase_mayor_intensidad` | Municipio de la región con menor `lugar_entidad` (2020) y todos los de la región con su mismo grado. Frase completa en singular ("el municipio de X es el que presenta") o plural ("los municipios de X, Y y Z son los que presentan") — `frase_mayor_intensidad` |
 | `de_municipio_mayor_porc_remesas`, `de_mayor_porc_remesas` | Municipio con mayor `por_viv_remesas` (2020) y su valor |
 | `de_municipio_mayor_porc_migrantes`, `de_mayor_porc_migrantes` | Ídem con `por_viv_emigrantes` |
 | `de_municipio_mayor_porc_mcirculares`, `de_mayor_porc_mcirculares` | Ídem con `por_viv_circ` |
