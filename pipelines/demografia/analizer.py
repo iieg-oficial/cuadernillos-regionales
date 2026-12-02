@@ -241,10 +241,12 @@ class Analizer(Stage):
         r2020 = filas_region(d["iim_municipios_2020"])
         r2010 = filas_region(d["iim_municipios_2010"])
 
-        # municipios con el grado más alto presente: el del municipio con mayor índice
-        top = maximo(r2020, "iim")
-        con_top = [r for r in r2020 if top and r.get("grado") == top["grado"]]
-        con_top.sort(key=lambda r: r["iim"] or 0, reverse=True)
+        # lugar_entidad (1 = mayor intensidad) es comparable entre 2010 y 2020;
+        # el iim_dp2 de 2020 va en sentido inverso al iaim de 2010
+        con_lugar = [r for r in r2020 if r.get("lugar_entidad") is not None]
+        top = min(con_lugar, key=lambda r: r["lugar_entidad"], default=None)
+        con_top = [r for r in con_lugar if top and r.get("grado") == top["grado"]]
+        con_top.sort(key=lambda r: r["lugar_entidad"])
         ctx = {
             "de_listado_municipios_mayor_indice": lista_y(
                 [r["municipio"] for r in con_top]
@@ -262,7 +264,10 @@ class Analizer(Stage):
             ctx[f"de_mayor_porc_{sufijo}"] = _fmt(m[campo] if m else None)
 
         for anio, filas in ((2020, r2020), (2010, r2010)):
-            pos_region = ranking({r["municipio"]: r.get("iim") for r in filas})
+            pos_region = ranking(
+                {r["municipio"]: r.get("lugar_entidad") for r in filas},
+                descendente=False,
+            )
             ctx[f"de_tabla_intensidad_migratoria_{anio}_p1"] = [
                 {
                     "municipio": r["municipio"],
@@ -395,9 +400,11 @@ class Analizer(Stage):
     def _marginacion(self, d: dict) -> dict:
         filas = d["marginacion_jalisco_2020"]
         por_id = {r["municipio_id"]: r for r in filas}
-        # lugar entre los 125 municipios por índice (1 = mayor marginación)
+        # lugar entre los 125 municipios (1 = mayor marginación); en el índice
+        # de CONAPO 2020 un valor menor indica más marginación
         pos_entidad = ranking(
-            {r["municipio_id"]: r.get("indice_marginacion") for r in filas}
+            {r["municipio_id"]: r.get("indice_marginacion") for r in filas},
+            descendente=False,
         )
 
         p1, b1, b2 = [], [], []
