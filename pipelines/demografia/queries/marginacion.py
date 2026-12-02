@@ -2,54 +2,6 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 
-def get_cvegeo_localidades(session: Session, cve_mun: int) -> dict[int, str]:
-    municipio_id = 14000 + cve_mun
-    stmt = text("""
-        SELECT
-            l.id,
-            CAST(l.municipio_id AS text)
-                || LPAD(CAST(l.clave_localidad AS text), 4, '0') AS cvegeo
-        FROM localidades l
-        WHERE l.municipio_id = :municipio_id
-          AND l.entidad_id = 14
-    """)
-    rows = session.execute(stmt, {"municipio_id": municipio_id}).fetchall()
-    return {r.id: r.cvegeo for r in rows}
-
-
-def get_marginacion_localidades(
-    session: Session, cve_mun: int, anio: int
-) -> list[dict]:
-    municipio_id = 14000 + cve_mun
-    stmt = text("""
-        SELECT
-            CAST(l.municipio_id AS text)
-                || LPAD(CAST(l.clave_localidad AS text), 4, '0') AS cvegeo,
-            l.localidad,
-            gm.grado_marginacion,
-            ml.porc_pob15_analfabeta,
-            ml.porc_pob15_sin_educ_basica,
-            ml.porc_viv_sin_drenaje_ni_excusado,
-            ml.porc_viv_sin_energia,
-            ml.porc_viv_sin_agua_entubada,
-            ml.porc_viv_piso_tierra,
-            ml.prom_ocup_por_cuarto,
-            ml.porc_viv_sin_refrigerador,
-            ml.pob_total
-        FROM marginaciones_localidades ml
-        JOIN localidades l ON l.id = ml.localidad_id
-        LEFT JOIN grados_marginacion gm ON gm.id = ml.grado_marginacion_id
-        WHERE l.municipio_id = :municipio_id
-          AND l.entidad_id = 14
-          AND EXTRACT(YEAR FROM ml.fecha_actualizacion) = :anio
-        ORDER BY ml.pob_total DESC
-    """)
-    rows = session.execute(
-        stmt, {"municipio_id": municipio_id, "anio": anio}
-    ).fetchall()
-    return [{**dict(r._mapping), "cvegeo": r.cvegeo} for r in rows]
-
-
 def get_marginacion_jalisco(session: Session, anio: int) -> list[dict]:
     stmt = text("""
         SELECT

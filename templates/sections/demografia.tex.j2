@@ -153,9 +153,9 @@ Fuente: & INEGI. Censo de Población y Vivienda, 2010 y 2020.}
 
 El Índice de Intensidad Migratoria México-Estados Unidos 2020, que publicó el Consejo Nacional de Población (CONAPO), mide de manera sintética el fenómeno migratorio entre ambos países.
 
-De acuerdo con este índice, Jalisco se clasificó con un grado medio de intensidad migratoria, ocupando el lugar 14 a nivel nacional en 2020. Conforme a los datos procesados para la estimación del índice, en 2020 un 6.76\,\% de viviendas de Jalisco recibían remesas, un 1.28\,\% de viviendas tenían emigrantes residentes en Estados Unidos, un 0.43\,\% de viviendas tenían migrantes circulares y un 0.93\,\% de las viviendas contaban con migrantes de retorno de Estados Unidos.
+De acuerdo con este índice, Jalisco se clasificó con un grado << de_jal_grado_migracion >> de intensidad migratoria, ocupando el lugar << de_jal_lugar_migracion >> a nivel nacional en 2020. Conforme a los datos procesados para la estimación del índice, en 2020 un << de_jal_porc_remesas >>\,\% de viviendas de Jalisco recibían remesas, un << de_jal_porc_emigrantes >>\,\% de viviendas tenían emigrantes residentes en Estados Unidos, un << de_jal_porc_circulares >>\,\% de viviendas tenían migrantes circulares y un << de_jal_porc_retorno >>\,\% de las viviendas contaban con migrantes de retorno de Estados Unidos.
 
-De acuerdo con los resultados del índice de 2020, dentro de los municipios de la región <<de_region_nombre>>, los municipios de <<de_listado_municipios_mayor_indice>> son los que presentan mayor intensidad migratoria. Considerando las variables que integran el índice, el municipio de <<de_municipio_mayor_porc_remesas>> presentó el más alto porcentaje de viviendas que recibieron remesas en ese año con un <<de_mayor_porc_remesas>>\%; mientras que, <<de_municipio_mayor_porc_migrantes>> tuvo la mayor proporción de viviendas con emigrantes con destino a Estados Unidos residentes de ese país en el quinquenio de 2015 a 2020, con un <<de_mayor_porc_migrantes>>\%. Por su parte, <<de_municipio_mayor_porc_mcirculares>> registró el porcentaje más alto de viviendas con migrantes circulares del quinquenio 2015-2020, con un <<de_mayor_porc_mcirculares>>\%; en tanto que, <<de_municipio_mayor_porc_mretorno>> con el <<de_mayor_porc_mretorno>>\%, contaba con la mayor proporción de viviendas con migrantes de retorno de Estados Unidos (ver tabla 2)
+De acuerdo con los resultados del índice de 2020, dentro de los municipios de la región <<de_region_nombre>>, <<de_frase_mayor_intensidad>> mayor intensidad migratoria. Considerando las variables que integran el índice, el municipio de <<de_municipio_mayor_porc_remesas>> presentó el más alto porcentaje de viviendas que recibieron remesas en ese año con un <<de_mayor_porc_remesas>>\%; mientras que, <<de_municipio_mayor_porc_migrantes>> tuvo la mayor proporción de viviendas con emigrantes con destino a Estados Unidos residentes de ese país en el quinquenio de 2015 a 2020, con un <<de_mayor_porc_migrantes>>\%. Por su parte, <<de_municipio_mayor_porc_mcirculares>> registró el porcentaje más alto de viviendas con migrantes circulares del quinquenio 2015-2020, con un <<de_mayor_porc_mcirculares>>\%; en tanto que, <<de_municipio_mayor_porc_mretorno>> con el <<de_mayor_porc_mretorno>>\%, contaba con la mayor proporción de viviendas con migrantes de retorno de Estados Unidos (ver cuadros~\ref{tabla_intensidad_migratoria_2020_p1} y~\ref{tabla_intensidad_migratoria_2020_p2}).
 
 \newpage
 
@@ -374,7 +374,7 @@ Conforme a la medición de pobreza multidimensional de 2020, el <<de_porc_pobrez
 
 En 2020 el <<de_porc_pobreza_extrema_2020>>\% de la población de la región se encontraba en pobreza extrema; en contraste con el <<de_porc_pobreza_extrema_2015>>\% que se presentó en 2015. En 2020 el <<de_porc_pobreza_moderada_2020>>\% de la población de la región estaba en pobreza moderada, mientras que en 2015 la proporción fue de <<de_porc_pobreza_moderada_2015>>\%.
 
-En el cuadro 4 se muestra el porcentaje y número de personas en situación de pobreza en 2015 y 2020 en el municipio, así como la población vulnerable por carencias sociales, la vulnerable por ingresos y la no pobre y no vulnerable.
+En el cuadro~\ref{cuadro_pobreza_multidimensional} se muestra el porcentaje y número de personas en situación de pobreza en 2015 y 2020 en la región, así como la población vulnerable por carencias sociales, la vulnerable por ingresos y la no pobre y no vulnerable.
 
 \setlength{\tabcolsep}{3pt}
 \footnotesize
@@ -422,35 +422,18 @@ En el cuadro 4 se muestra el porcentaje y número de personas en situación de p
 \endfoot
 
 \hline
-\tablefooterrow{5}{Nota: & La población presentada en este cuadro y en el mapa 24, tienen un propósito exclusivamente estadístico: CONEVAL calibró para que, en las estimaciones de pobreza, la suma de la población municipal sea igual a la población de cada entidad federativa reportada con base en la información del MCSENIGH 2010, MEC del MCS-ENIGH 2015 o MEC del MCS-ENIGH 2020 publicados. Por lo anterior, estas cifras de población podrían diferir de las reportadas por el INEGI o CONAPO a nivel municipal.\\
+\tablefooterrow{5}{Nota: & La población presentada en este cuadro y en el mapa~\ref{mapa_pobreza_multidimensional}, tienen un propósito exclusivamente estadístico: CONEVAL calibró para que, en las estimaciones de pobreza, la suma de la población municipal sea igual a la población de cada entidad federativa reportada con base en la información del MCSENIGH 2010, MEC del MCS-ENIGH 2015 o MEC del MCS-ENIGH 2020 publicados. Por lo anterior, estas cifras de población podrían diferir de las reportadas por el INEGI o CONAPO a nivel municipal.\\
 ND: & No disponible.\\
 Fuente: & CONEVAL. Medición de pobreza a nivel municipal, 2015 y 2020.}
 \endlastfoot
 
+<% for grupo in de_tabla_indicadores_pobreza %>
 \rowcolor{filaResaltada}
-\multicolumn{5}{l}{\textbf{Pobreza multidimensional}} \\ \hline
-Población en situación de pobreza multidimensional & 36.60 & 30.70 & 7\,433 & 6\,332 \\ \hline
-Población en situación de pobreza multidimensional moderada & 33.20 & 28.50 & 6\,736 & 5\,874 \\ \hline
-Población en situación de pobreza multidimensional extrema & 3.40 & 2.20 & 697 & 458 \\ \hline
-Población vulnerable por carencias sociales & 42.50 & 46.80 & 8\,623 & 9\,664 \\ \hline
-Población vulnerable por ingresos & 5.60 & 4.20 & 1\,134 & 872 \\ \hline
-Población no pobre multidimensional y no vulnerable & 15.40 & 18.30 & 3\,120 & 3\,777 \\ \hline
-\rowcolor{filaResaltada}
-\multicolumn{5}{l}{\textbf{Privación social}} \\ \hline
-Población con al menos una carencia social & 79.10 & 77.50 & 16\,056 & 15\,996 \\ \hline
-Población con al menos tres carencias sociales & 17.70 & 14.80 & 3\,592 & 3\,060 \\ \hline
-\rowcolor{filaResaltada}
-\multicolumn{5}{l}{\textbf{Indicadores de carencias sociales}} \\ \hline
-Rezago educativo & 35.60 & 25.10 & 7\,237 & 5\,178 \\ \hline
-Acceso a los servicios de salud & 16.80 & 31.00 & 3\,419 & 6\,401 \\ \hline
-Acceso a la seguridad social & 62.00 & 60.90 & 12\,601 & 12\,577 \\ \hline
-Calidad y espacios de la vivienda & 5.50 & 5.70 & 1\,116 & 1\,175 \\ \hline
-Acceso a los servicios básicos en la vivienda & 19.40 & 6.70 & 3\,945 & 1\,387 \\ \hline
-Acceso a la alimentación & 11.20 & 16.90 & 2\,275 & 3\,479 \\ \hline
-\rowcolor{filaResaltada}
-\multicolumn{5}{l}{\textbf{Bienestar}} \\ \hline
-Población con un ingreso inferior a la línea de bienestar mínimo & 12.20 & 7.20 & 2\,471 & 1\,481 \\ \hline
-Población con un ingreso inferior a la línea de bienestar & 42.20 & 34.90 & 8\,567 & 7\,204 \\ \hline
+\multicolumn{5}{l}{\textbf{<< grupo.titulo >>}} \\ \hline
+<% for f in grupo.filas %>
+<< f.indicador >> & << f.pct_2015 >> & << f.pct_2020 >> & << f.personas_2015 >> & << f.personas_2020 >> \\ \hline
+<% endfor %>
+<% endfor %>
 
 \end{longtable}
 \normalsize
@@ -532,9 +515,9 @@ Fuente: & CONEVAL. Pobreza Multidimensional 2020.}
 
 \subsection{Marginación}
 
-El Consejo Nacional de Población publica el Índice de Marginación como una medida resumen que permite diferenciar los estados y municipios del país según el impacto global de las carencias que padece la población considerando cuatro dimensiones estructurales: falta de acceso a la educación, residencia en viviendas inadecuadas, percepción de ingresos monetarios insuficientes y las relacionadas con la residencia en localidades pequeñas. De acuerdo con las estimaciones de 2020 del Índice de Marginación, Jalisco presentó un grado de marginación bajo en 2020.
+El Consejo Nacional de Población publica el Índice de Marginación como una medida resumen que permite diferenciar los estados y municipios del país según el impacto global de las carencias que padece la población considerando cuatro dimensiones estructurales: falta de acceso a la educación, residencia en viviendas inadecuadas, percepción de ingresos monetarios insuficientes y las relacionadas con la residencia en localidades pequeñas. De acuerdo con las estimaciones de 2020 del Índice de Marginación, Jalisco presentó un grado de marginación << de_jal_marg_grado >> en 2020.
 
-El cuadro X presenta los resultados que tuvieron los municipios de la región <<de_region_nombre>> en la medición del Índice de marginación de 2020 y los indicadores que lo integran.
+El cuadro~\ref{cuadro_marginacion_p1} presenta los resultados que tuvieron los municipios de la región <<de_region_nombre>> en la medición del Índice de marginación de 2020 y los indicadores que lo integran.
 
 \setlength{\tabcolsep}{3pt}
 \footnotesize
@@ -635,7 +618,7 @@ Fuente: & CONAPO. Índices de marginación municipal 2020.}
 \endlastfoot
 
 \rowcolor{filaResaltada}
-\thdr{--} & \thdr{Jalisco} & \thdr{2.90} & \thdr{29.50} & \thdr{0.57} & \thdr{0.30} \\ \hline
+\thdr{--} & \thdr{Jalisco} & \thdr{<< de_jal_marg_analfabeta >>} & \thdr{<< de_jal_marg_sin_educ_bas >>} & \thdr{<< de_jal_marg_sin_drenaje >>} & \thdr{<< de_jal_marg_sin_energia >>} \\ \hline
 <% for fila in de_tabla_marginacion_p2_b1 %>
 << fila.clave >> & << fila.municipio >> & << fila.pct_analfabeta >> & << fila.pct_sin_educacion_basica >> & << fila.pct_sin_drenaje >> & << fila.pct_sin_energia_electrica >> \\ \hline
 <% endfor %>
@@ -691,7 +674,7 @@ Fuente: & CONAPO. Índices de marginación municipal 2020.}
 \endlastfoot
 
 \rowcolor{filaResaltada}
-\thdr{--} & \thdr{Jalisco} & \thdr{0.75} & \thdr{1.60} & \thdr{14.00} & \ND \\ \hline
+\thdr{--} & \thdr{Jalisco} & \thdr{<< de_jal_marg_sin_agua >>} & \thdr{<< de_jal_marg_piso_tierra >>} & \thdr{<< de_jal_marg_hacinamiento >>} & \thdr{<< de_jal_marg_sin_refrigerador >>} \\ \hline
 <% for fila in de_tabla_marginacion_p2_b2 %>
 << fila.clave >> & << fila.municipio >> & << fila.pct_sin_agua >> & << fila.pct_piso_tierra >> & << fila.pct_hacinamiento >> & << fila.pct_sin_refrigerador >> \\ \hline
 <% endfor %>
