@@ -38,3 +38,22 @@ def get_conteo_por_municipio_anio(
         }
         for row in rows
     ]
+
+
+def get_conteo_por_subtipo(session: Session, anio: int) -> list[dict]:
+    stmt = text("""
+        SELECT cve_municipio, tipo_delito, subtipo_delito, SUM(conteo) AS total
+        FROM vw_delitos_comparables_general
+        WHERE clave_ent = '14'
+          AND anio = :anio
+        GROUP BY cve_municipio, tipo_delito, subtipo_delito
+    """)
+    return [
+        {
+            "cve_mun": int(row.cve_municipio[2:]),
+            "tipo": row.tipo_delito,
+            "subtipo": row.subtipo_delito,
+            "total": row.total,
+        }
+        for row in session.execute(stmt, {"anio": anio})
+    ]
