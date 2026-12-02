@@ -357,10 +357,10 @@ class Analizer(Stage):
             for titulo, indicadores in INDICADORES_POBREZA
         ]
 
-        # lugar entre los 125 municipios por porcentaje de pobreza (1 = mayor)
+        # lugar dentro de la región por porcentaje de pobreza (1 = mayor)
         lugar = {
             anio: ranking({r["cve_mun"]: r.get("pobreza_porcentaje") for r in filas})
-            for anio, filas in ((2020, p2020), (2015, p2015))
+            for anio, filas in reg.items()
         }
         por_cve = {
             anio: {r["cve_mun"]: r for r in filas}

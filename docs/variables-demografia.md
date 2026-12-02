@@ -135,10 +135,8 @@ Fuente: CONEVAL, medición municipal 2015 y 2020 (`get_pobreza_jalisco`). Para u
 | Campo | Cálculo |
 |---|---|
 | `pct_2015`, `pct_2020` | `pobreza_porcentaje` del municipio |
-| `lugar_2015`, `lugar_2020` | Posición entre los 125 municipios, `pobreza_porcentaje` descendente (1 = más pobreza) |
+| `lugar_2015`, `lugar_2020` | Posición entre los municipios de la región, `pobreza_porcentaje` descendente (1 = más pobreza) |
 | `var_pp` | `pct_2020` − `pct_2015` |
-
-> El encabezado del template dice "Lugar regional", pero el valor es el lugar estatal (pendiente de decidir).
 
 ## Marginación
 
