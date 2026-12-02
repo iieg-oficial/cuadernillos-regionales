@@ -3,8 +3,11 @@ from core.pipelines.stage import Stage
 from core.settings import DatabaseSettings
 from core.utils.logger import Logger
 from core.utils.regions import Region
-from pipelines.demografia.queries.marginacion import get_marginacion_jalisco
-from pipelines.demografia.queries.migracion import get_iim_jalisco
+from pipelines.demografia.queries.marginacion import (
+    get_marginacion_estatal,
+    get_marginacion_jalisco,
+)
+from pipelines.demografia.queries.migracion import get_iim_estados, get_iim_jalisco
 from pipelines.demografia.queries.poblacion import (
     get_total_estatal,
     get_totales_municipios,
@@ -31,10 +34,12 @@ class Extract(Stage):
         with get_session(iim) as session:
             iim_2020 = get_iim_jalisco(session, 2020)
             iim_2010 = get_iim_jalisco(session, 2010)
+            iim_estados_2020 = get_iim_estados(session, 2020)
 
         Logger.info("Demografía: extrayendo datos de marginación")
         with get_session(marg) as session:
             marginacion_2020 = get_marginacion_jalisco(session, 2020)
+            marginacion_estatal_2020 = get_marginacion_estatal(session, 14, 2020)
 
         Logger.info("Demografía: extrayendo datos de pobreza")
         with get_session(pob_multi) as session:
@@ -46,7 +51,9 @@ class Extract(Stage):
             "total_estatal_2020": total_estatal_2020,
             "iim_municipios_2020": iim_2020,
             "iim_municipios_2010": iim_2010,
+            "iim_estados_2020": iim_estados_2020,
             "marginacion_jalisco_2020": marginacion_2020,
+            "marginacion_estatal_2020": marginacion_estatal_2020,
             "pobreza_jalisco_2020": pobreza_2020,
             "pobreza_jalisco_2015": pobreza_2015,
         }

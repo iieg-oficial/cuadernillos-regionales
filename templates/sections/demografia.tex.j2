@@ -153,7 +153,7 @@ Fuente: & INEGI. Censo de Población y Vivienda, 2010 y 2020.}
 
 El Índice de Intensidad Migratoria México-Estados Unidos 2020, que publicó el Consejo Nacional de Población (CONAPO), mide de manera sintética el fenómeno migratorio entre ambos países.
 
-De acuerdo con este índice, Jalisco se clasificó con un grado medio de intensidad migratoria, ocupando el lugar 14 a nivel nacional en 2020. Conforme a los datos procesados para la estimación del índice, en 2020 un 6.76\,\% de viviendas de Jalisco recibían remesas, un 1.28\,\% de viviendas tenían emigrantes residentes en Estados Unidos, un 0.43\,\% de viviendas tenían migrantes circulares y un 0.93\,\% de las viviendas contaban con migrantes de retorno de Estados Unidos.
+De acuerdo con este índice, Jalisco se clasificó con un grado << de_jal_grado_migracion >> de intensidad migratoria, ocupando el lugar << de_jal_lugar_migracion >> a nivel nacional en 2020. Conforme a los datos procesados para la estimación del índice, en 2020 un << de_jal_porc_remesas >>\,\% de viviendas de Jalisco recibían remesas, un << de_jal_porc_emigrantes >>\,\% de viviendas tenían emigrantes residentes en Estados Unidos, un << de_jal_porc_circulares >>\,\% de viviendas tenían migrantes circulares y un << de_jal_porc_retorno >>\,\% de las viviendas contaban con migrantes de retorno de Estados Unidos.
 
 De acuerdo con los resultados del índice de 2020, dentro de los municipios de la región <<de_region_nombre>>, <<de_frase_mayor_intensidad>> mayor intensidad migratoria. Considerando las variables que integran el índice, el municipio de <<de_municipio_mayor_porc_remesas>> presentó el más alto porcentaje de viviendas que recibieron remesas en ese año con un <<de_mayor_porc_remesas>>\%; mientras que, <<de_municipio_mayor_porc_migrantes>> tuvo la mayor proporción de viviendas con emigrantes con destino a Estados Unidos residentes de ese país en el quinquenio de 2015 a 2020, con un <<de_mayor_porc_migrantes>>\%. Por su parte, <<de_municipio_mayor_porc_mcirculares>> registró el porcentaje más alto de viviendas con migrantes circulares del quinquenio 2015-2020, con un <<de_mayor_porc_mcirculares>>\%; en tanto que, <<de_municipio_mayor_porc_mretorno>> con el <<de_mayor_porc_mretorno>>\%, contaba con la mayor proporción de viviendas con migrantes de retorno de Estados Unidos (ver cuadros~\ref{tabla_intensidad_migratoria_2020_p1} y~\ref{tabla_intensidad_migratoria_2020_p2}).
 
@@ -515,7 +515,7 @@ Fuente: & CONEVAL. Pobreza Multidimensional 2020.}
 
 \subsection{Marginación}
 
-El Consejo Nacional de Población publica el Índice de Marginación como una medida resumen que permite diferenciar los estados y municipios del país según el impacto global de las carencias que padece la población considerando cuatro dimensiones estructurales: falta de acceso a la educación, residencia en viviendas inadecuadas, percepción de ingresos monetarios insuficientes y las relacionadas con la residencia en localidades pequeñas. De acuerdo con las estimaciones de 2020 del Índice de Marginación, Jalisco presentó un grado de marginación bajo en 2020.
+El Consejo Nacional de Población publica el Índice de Marginación como una medida resumen que permite diferenciar los estados y municipios del país según el impacto global de las carencias que padece la población considerando cuatro dimensiones estructurales: falta de acceso a la educación, residencia en viviendas inadecuadas, percepción de ingresos monetarios insuficientes y las relacionadas con la residencia en localidades pequeñas. De acuerdo con las estimaciones de 2020 del Índice de Marginación, Jalisco presentó un grado de marginación << de_jal_marg_grado >> en 2020.
 
 El cuadro~\ref{cuadro_marginacion_p1} presenta los resultados que tuvieron los municipios de la región <<de_region_nombre>> en la medición del Índice de marginación de 2020 y los indicadores que lo integran.
 
@@ -618,7 +618,7 @@ Fuente: & CONAPO. Índices de marginación municipal 2020.}
 \endlastfoot
 
 \rowcolor{filaResaltada}
-\thdr{--} & \thdr{Jalisco} & \thdr{2.90} & \thdr{29.50} & \thdr{0.57} & \thdr{0.30} \\ \hline
+\thdr{--} & \thdr{Jalisco} & \thdr{<< de_jal_marg_analfabeta >>} & \thdr{<< de_jal_marg_sin_educ_bas >>} & \thdr{<< de_jal_marg_sin_drenaje >>} & \thdr{<< de_jal_marg_sin_energia >>} \\ \hline
 <% for fila in de_tabla_marginacion_p2_b1 %>
 << fila.clave >> & << fila.municipio >> & << fila.pct_analfabeta >> & << fila.pct_sin_educacion_basica >> & << fila.pct_sin_drenaje >> & << fila.pct_sin_energia_electrica >> \\ \hline
 <% endfor %>
@@ -674,7 +674,7 @@ Fuente: & CONAPO. Índices de marginación municipal 2020.}
 \endlastfoot
 
 \rowcolor{filaResaltada}
-\thdr{--} & \thdr{Jalisco} & \thdr{0.75} & \thdr{1.60} & \thdr{14.00} & \ND \\ \hline
+\thdr{--} & \thdr{Jalisco} & \thdr{<< de_jal_marg_sin_agua >>} & \thdr{<< de_jal_marg_piso_tierra >>} & \thdr{<< de_jal_marg_hacinamiento >>} & \thdr{<< de_jal_marg_sin_refrigerador >>} \\ \hline
 <% for fila in de_tabla_marginacion_p2_b2 %>
 << fila.clave >> & << fila.municipio >> & << fila.pct_sin_agua >> & << fila.pct_piso_tierra >> & << fila.pct_hacinamiento >> & << fila.pct_sin_refrigerador >> \\ \hline
 <% endfor %>

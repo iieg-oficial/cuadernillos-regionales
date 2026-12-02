@@ -247,10 +247,19 @@ class Analizer(Stage):
         top = min(con_lugar, key=lambda r: r["lugar_entidad"], default=None)
         con_top = [r for r in con_lugar if top and r.get("grado") == top["grado"]]
         con_top.sort(key=lambda r: r["lugar_entidad"])
+        jal = next(
+            (e for e in d.get("iim_estados_2020") or [] if e["entidad_id"] == 14), {}
+        )
         ctx = {
             "de_frase_mayor_intensidad": frase_mayor_intensidad(
                 [r["municipio"] for r in con_top]
-            )
+            ),
+            "de_jal_grado_migracion": _grado(jal.get("grado")),
+            "de_jal_lugar_migracion": jal.get("lugar_contexto_nacional") or ND,
+            "de_jal_porc_remesas": _fmt(jal.get("por_viv_remesas")),
+            "de_jal_porc_emigrantes": _fmt(jal.get("por_viv_emigrantes")),
+            "de_jal_porc_circulares": _fmt(jal.get("por_viv_circ")),
+            "de_jal_porc_retorno": _fmt(jal.get("por_viv_reto")),
         }
         for sufijo, campo in (
             ("remesas", "por_viv_remesas"),
@@ -438,7 +447,19 @@ class Analizer(Stage):
                     "pct_sin_refrigerador": _fmt(r.get("porc_viv_sin_refrigerador")),
                 }
             )
+        jal = d.get("marginacion_estatal_2020") or {}
         return {
+            "de_jal_marg_grado": _grado(jal.get("grado_marginacion")),
+            "de_jal_marg_analfabeta": _fmt(jal.get("porc_pob15_analfabeta")),
+            "de_jal_marg_sin_educ_bas": _fmt(jal.get("pob15_sin_educ_bas")),
+            "de_jal_marg_sin_drenaje": _fmt(
+                jal.get("porc_viv_sin_drenaje_ni_excusado")
+            ),
+            "de_jal_marg_sin_energia": _fmt(jal.get("porc_viv_sin_energia")),
+            "de_jal_marg_sin_agua": _fmt(jal.get("porc_viv_sin_agua_entubada")),
+            "de_jal_marg_piso_tierra": _fmt(jal.get("porc_viv_piso_tierra")),
+            "de_jal_marg_hacinamiento": _fmt(jal.get("porc_viv_con_hacinamiento")),
+            "de_jal_marg_sin_refrigerador": _fmt(jal.get("porc_viv_sin_refrigerador")),
             "de_tabla_marginacion_p1": p1,
             "de_tabla_marginacion_p2_b1": b1,
             "de_tabla_marginacion_p2_b2": b2,

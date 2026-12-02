@@ -83,6 +83,9 @@ Fuente: CONAPO, Índice de Intensidad Migratoria 2010 y 2020 (`get_iim_jalisco`)
 | `de_municipio_mayor_porc_mcirculares`, `de_mayor_porc_mcirculares` | Ídem con `por_viv_circ` |
 | `de_municipio_mayor_porc_mretorno`, `de_mayor_porc_mretorno` | Ídem con `por_viv_reto` |
 | `de_mapa_grado_intensidad_migratoria` | Placeholder (`templates/assets/mapa_placeholder.png`) |
+| `de_jal_grado_migracion` | Grado de Jalisco 2020 (`get_iim_estados`, `entidad_id = 14`) |
+| `de_jal_lugar_migracion` | `lugar_contexto_nacional` de Jalisco |
+| `de_jal_porc_remesas`, `de_jal_porc_emigrantes`, `de_jal_porc_circulares`, `de_jal_porc_retorno` | `por_viv_remesas`, `por_viv_emigrantes`, `por_viv_circ`, `por_viv_reto` de Jalisco |
 
 **`de_tabla_intensidad_migratoria_{2020,2010}_p1`** — por municipio, orden del catálogo:
 
@@ -168,7 +171,20 @@ Fuente: CONAPO, Índice de Marginación municipal 2020 (`get_marginacion_jalisco
 
 `de_mapa_indice_marginacion_municipio`: placeholder.
 
+**Jalisco** (`get_marginacion_estatal(session, 14, 2020)`), fila "Jalisco" de los bloques 1 y 2 y texto:
+
+| Variable | Columna |
+|---|---|
+| `de_jal_marg_grado` | `grado_marginacion` |
+| `de_jal_marg_analfabeta` | `porc_pob15_analfabeta` |
+| `de_jal_marg_sin_educ_bas` | `pob15_sin_educ_bas` |
+| `de_jal_marg_sin_drenaje` | `porc_viv_sin_drenaje_ni_excusado` |
+| `de_jal_marg_sin_energia` | `porc_viv_sin_energia` |
+| `de_jal_marg_sin_agua` | `porc_viv_sin_agua_entubada` |
+| `de_jal_marg_piso_tierra` | `porc_viv_piso_tierra` |
+| `de_jal_marg_hacinamiento` | `porc_viv_con_hacinamiento` |
+| `de_jal_marg_sin_refrigerador` | `porc_viv_sin_refrigerador` |
+
 ## Pendientes
 
-- La fila "Jalisco" de las tablas de marginación (bloques 1 y 2) está escrita a mano en el template (`demografia.tex.j2`, filas `\thdr{Jalisco}`).
-- Los textos fijos del template dicen "Jalisco … grado medio, lugar 14" (migración) y "grado bajo" (marginación); no salen de variables.
+- Confirmar que `pob15_sin_educ_bas` y `prom_ocup_por_cuarto` (municipal) son porcentajes.

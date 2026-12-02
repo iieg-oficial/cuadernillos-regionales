@@ -29,3 +29,31 @@ def get_marginacion_jalisco(session: Session, anio: int) -> list[dict]:
     """)
     rows = session.execute(stmt, {"anio": anio}).fetchall()
     return [dict(r._mapping) for r in rows]
+
+
+def get_marginacion_estatal(
+    session: Session, entidad_id: int, anio: int
+) -> dict | None:
+    stmt = text("""
+        SELECT
+            gm.grado_marginacion,
+            me.pob_total,
+            me.porc_pob15_analfabeta,
+            me.pob15_sin_educ_bas,
+            me.porc_viv_sin_drenaje_ni_excusado,
+            me.porc_viv_sin_energia,
+            me.porc_viv_sin_agua_entubada,
+            me.porc_viv_piso_tierra,
+            me.porc_viv_con_hacinamiento,
+            me.porc_pob_loc_menos5000_hab,
+            me.pob_ocup_hasta_2_sal_min,
+            me.porc_viv_sin_refrigerador,
+            me.indice_marginacion,
+            me.lugar_contexto_nacional
+        FROM marginaciones_estatales me
+        LEFT JOIN grados_marginacion gm ON gm.id = me.grado_marginacion_id
+        WHERE me.entidad_id = :entidad_id
+          AND EXTRACT(YEAR FROM me.fecha_actualizacion) = :anio
+    """)
+    row = session.execute(stmt, {"entidad_id": entidad_id, "anio": anio}).fetchone()
+    return dict(row._mapping) if row else None
