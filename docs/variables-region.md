@@ -2,8 +2,6 @@
 
 Los templates de `demografia`, `economia` y `gobierno_y_seguridad` redactan los indicadores a nivel región (antes municipio). Este documento relaciona cada variable nueva con la variable municipal que reemplaza y cómo debe calcularse en el `Analizer`.
 
-> Ninguna de las variables nuevas la genera todavía su pipeline (#15).
-
 ## Reglas de cálculo
 
 - **Conteos** (población, unidades económicas, asegurados, carpetas, valor de producción): suma de los municipios de la región (`get_municipios_by_region`).
@@ -164,8 +162,3 @@ Salen del template: `gs_grafica_distribucion_porcentual_bienes_juridicos_afectad
 
 Nuevas: `gs_tabla_robos_p1`, `gs_tabla_robos_p2`, `gs_tabla_delitos_seleccionados`.
 Existentes: `gs_tabla_participacion`, `gs_tabla_ingresos`, `gs_tabla_delitos` (ya no usan `row.es_objetivo`; revisar que no se marque un municipio objetivo).
-
-## Pendientes en los templates
-
-- `demografia.tex.j2`: "El cuadro X presenta…" sin número.
-- `demografia.tex.j2`: la tabla "Indicadores de pobreza multidimensional en la región" tiene valores fijos en lugar de variables.
