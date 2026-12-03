@@ -1,5 +1,3 @@
-from collections import defaultdict
-
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -42,7 +40,7 @@ def get_ventana_ultimos_meses(
 
 
 def get_carpetas_por_mes(
-    session: Session, cve_municipio: str, ventana: list[tuple]
+    session: Session, cvegeos: list[str], ventana: list[tuple]
 ) -> list[dict]:
     if not ventana:
         return []
@@ -50,11 +48,11 @@ def get_carpetas_por_mes(
     stmt = text("""
         SELECT anio, mes, SUM(conteo) AS total
         FROM vw_delitos_comparables_general
-        WHERE cve_municipio = :cve_municipio
+        WHERE cve_municipio = ANY(:cvegeos)
           AND anio IN :anios
         GROUP BY anio, mes
     """)
-    rows = session.execute(stmt, {"cve_municipio": cve_municipio, "anios": anios})
+    rows = session.execute(stmt, {"cvegeos": cvegeos, "anios": anios})
     totales = {}
     for row in rows:
         mes_num = MES_A_NUMERO.get(row.mes)
@@ -64,62 +62,3 @@ def get_carpetas_por_mes(
         {"anio": anio, "mes": mes, "total": totales.get((anio, mes), 0)}
         for anio, mes in ventana
     ]
-
-
-def _normalizar_bien(nombre):
-    return str(nombre).strip().lower()
-
-
-def get_casos_por_bien_afectado(
-    session: Session, cve_municipio: str, ventana: list[tuple]
-) -> list[dict]:
-    if not ventana:
-        return []
-    anios = tuple(sorted({anio for anio, _ in ventana}))
-    window = set(ventana)
-    stmt = text("""
-        SELECT anio, mes, bien_juridico_afectado, SUM(conteo) AS total
-        FROM vw_delitos_comparables_general
-        WHERE cve_municipio = :cve_municipio
-          AND anio IN :anios
-        GROUP BY anio, mes, bien_juridico_afectado
-    """)
-    rows = session.execute(stmt, {"cve_municipio": cve_municipio, "anios": anios})
-    agg = defaultdict(int)
-    for row in rows:
-        mes_num = MES_A_NUMERO.get(row.mes)
-        if mes_num and (row.anio, mes_num) in window:
-            agg[_normalizar_bien(row.bien_juridico_afectado)] += row.total
-    return sorted(
-        [{"bien_afectado": bien, "total": total} for bien, total in agg.items()],
-        key=lambda r: r["total"],
-        reverse=True,
-    )
-
-
-def get_casos_por_delito(
-    session: Session, cve_municipio: str, ventana: list[tuple]
-) -> list[dict]:
-    if not ventana:
-        return []
-    anios = tuple(sorted({anio for anio, _ in ventana}))
-    window = set(ventana)
-    stmt = text("""
-        SELECT anio, mes, subtipo_delito, SUM(conteo) AS total
-        FROM vw_delitos_comparables_general
-        WHERE cve_municipio = :cve_municipio
-          AND anio IN :anios
-          AND subtipo_delito NOT ILIKE 'Otros%'
-        GROUP BY anio, mes, subtipo_delito
-    """)
-    rows = session.execute(stmt, {"cve_municipio": cve_municipio, "anios": anios})
-    agg = defaultdict(int)
-    for row in rows:
-        mes_num = MES_A_NUMERO.get(row.mes)
-        if mes_num and (row.anio, mes_num) in window:
-            agg[row.subtipo_delito] += row.total
-    return sorted(
-        [{"delito": delito, "total": total} for delito, total in agg.items()],
-        key=lambda r: r["total"],
-        reverse=True,
-    )

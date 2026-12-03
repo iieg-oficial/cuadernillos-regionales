@@ -2,14 +2,14 @@ from core.db import get_session
 from core.pipelines.stage import Stage
 from core.settings import DatabaseSettings
 from core.utils.logger import Logger
+from core.utils.regions import Region
 from pipelines.gobierno_y_seguridad.queries.delitos import (
     get_anios_disponibles,
     get_conteo_por_municipio_anio,
+    get_conteo_por_subtipo,
 )
 from pipelines.gobierno_y_seguridad.queries.incidencia import (
     get_carpetas_por_mes,
-    get_casos_por_bien_afectado,
-    get_casos_por_delito,
     get_ventana_ultimos_meses,
 )
 from pipelines.gobierno_y_seguridad.queries.ingresos import (
@@ -25,15 +25,17 @@ from pipelines.gobierno_y_seguridad.queries.poblacion import (
 
 
 class Extract(Stage):
-    def execute(self, input_data: str = None) -> dict:
+    # Delitos (conteos y subtipos), participación, EFIPEM y CONAPO traen los 125
+    # municipios (el Analizer filtra la región y calcula lugares y totales
+    # estatales); las carpetas por mes solo la región.
+    def execute(self, input_data: Region = None) -> dict:
+        region = input_data
+        cvegeos = [f"14{int(m['id']):03d}" for m in region.municipios]
         Logger.info("Gobierno y Seguridad: conectando a bases de datos")
-        cve_mun = int(input_data)
-        cve_municipio = f"14{cve_mun:03d}"
 
         conteo_municipio_anio = []
+        conteo_subtipo = []
         carpetas_por_mes = []
-        casos_bien_afectado = []
-        casos_por_delito = []
         participacion = []
         anio_actual = 2024
         anio_anterior = 2023
@@ -53,15 +55,10 @@ class Extract(Stage):
                 conteo_municipio_anio = get_conteo_por_municipio_anio(
                     session, anio_anterior, anio_actual
                 )
+                conteo_subtipo = get_conteo_por_subtipo(session, anio_actual)
                 ventana_incidencia = get_ventana_ultimos_meses(session)
                 carpetas_por_mes = get_carpetas_por_mes(
-                    session, cve_municipio, ventana_incidencia
-                )
-                casos_bien_afectado = get_casos_por_bien_afectado(
-                    session, cve_municipio, ventana_incidencia
-                )
-                casos_por_delito = get_casos_por_delito(
-                    session, cve_municipio, ventana_incidencia
+                    session, cvegeos, ventana_incidencia
                 )
         except Exception:
             Logger.warning(
@@ -126,9 +123,8 @@ class Extract(Stage):
             "anio_actual": anio_actual,
             "anio_anterior": anio_anterior,
             "conteo_municipio_anio": conteo_municipio_anio,
+            "conteo_subtipo": conteo_subtipo,
             "carpetas_por_mes": carpetas_por_mes,
-            "casos_bien_afectado": casos_bien_afectado,
-            "casos_por_delito": casos_por_delito,
             "participacion": participacion,
             "ingresos_raw": ingresos_raw,
             "anio_efipem": anio_efipem,
