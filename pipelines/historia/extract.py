@@ -4,10 +4,7 @@ import ssl
 import subprocess
 import tempfile
 import urllib.request
-import zipfile
 from pathlib import Path
-
-import gdown
 
 from core.pipelines.stage import Stage
 from core.settings import HistoriaSettings
@@ -17,8 +14,22 @@ from core.utils.municipalities import get_municipio_nombre
 from core.utils.regions import get_all_regions
 
 CATALOG_PATH = Path("assets/catalogs/historia.json")
-MAPS_DIR = Path("assets/maps/historia")
-TOTAL_MUNICIPIOS = 125
+REGION_MAPS_DIR = Path("assets/maps/geografia/mapas_regionales")
+# Nombre de archivo de cada región en REGION_MAPS_DIR
+REGION_MAP_FILES = {
+    "01": "norte",
+    "02": "altos_n",
+    "03": "altos_s",
+    "04": "cienega",
+    "05": "sureste",
+    "06": "sur",
+    "07": "sierra_amula",
+    "08": "costa_sur",
+    "09": "costa_sierra",
+    "10": "valles",
+    "11": "lagunas",
+    "12": "centro",
+}
 INDEX_URL = "https://iieg.gob.mx/ns/?page_id=21707"
 
 NEXT_SECTION_PATTERNS = [
@@ -143,36 +154,12 @@ def _build_catalog(pdf_links: dict[str, str], mun_ids: dict[str, str]) -> dict:
     return catalog
 
 
-def _download_maps() -> None:
-    settings = HistoriaSettings()
-    if not settings.HISTORIA_MAPS_URL:
-        return
-    MAPS_DIR.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        zip_path = Path(tmp) / "ubicacion.zip"
-        gdown.download(url=settings.HISTORIA_MAPS_URL, output=str(zip_path), quiet=True)
-        with zipfile.ZipFile(zip_path) as zf:
-            for member in zf.infolist():
-                if member.is_dir():
-                    continue
-                filename = Path(member.filename).name
-                if not filename.endswith(".png"):
-                    continue
-                with zf.open(member) as src, (MAPS_DIR / filename).open("wb") as dst:
-                    dst.write(src.read())
-    n = len(list(MAPS_DIR.glob("ubicacion_*.png")))
-    Logger.info(f"Mapas de historia descargados ({n} archivos)")
-
-
-def _find_map(municipio_id: str) -> Path | None:
-    if not MAPS_DIR.exists():
+def find_region_map(clave: str) -> Path | None:
+    p = REGION_MAPS_DIR / f"{REGION_MAP_FILES.get(clave, '')}.png"
+    if not p.is_file():
         return None
-    p = MAPS_DIR / f"ubicacion_14{municipio_id}.png"
-    if not p.exists():
-        return None
-    settings = HistoriaSettings()
-    if settings.HISTORIA_MAPS_QUALITY == "draft":
-        return get_draft_path(p, f"historia/14{municipio_id}", "hi_ubicacion")
+    if HistoriaSettings().HISTORIA_MAPS_QUALITY == "draft":
+        return get_draft_path(p, f"historia/regiones/{clave}", "hi_ubicacion")
     return p
 
 
@@ -189,10 +176,6 @@ class Extract(Stage):
             with CATALOG_PATH.open("w", encoding="utf-8") as f:
                 json.dump(catalog, f, ensure_ascii=False, indent=2)
 
-        if len(list(MAPS_DIR.glob("ubicacion_*.png"))) < TOTAL_MUNICIPIOS:
-            Logger.info("Historia: descargando mapas")
-            _download_maps()
-
         Logger.info("Historia: extrayendo datos del catálogo")
         with CATALOG_PATH.open(encoding="utf-8") as f:
             catalog = json.load(f)
@@ -201,6 +184,5 @@ class Extract(Stage):
         return {
             "toponimia": entry.get("toponimia", ""),
             "contexto_historico": entry.get("contexto_historico", ""),
-            "mapa_path": _find_map(municipio_id),
             "municipio_nombre": _get_nombre(municipio_id),
         }

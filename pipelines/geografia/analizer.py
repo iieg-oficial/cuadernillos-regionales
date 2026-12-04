@@ -25,7 +25,7 @@ from pipelines.geografia.helpers.formatting import (
 from pipelines.geografia.helpers.maps import resolve_maps
 
 CHARTS_DIR = Path("output/charts/regiones")
-WIND_DATA = Path("assets/maps/geografia/regiones/viento_era5_2025.json")
+WIND_DATA = Path("assets/maps/geografia/viento_era5_2025.json")
 RUMBOS = "norte noreste este sureste sur suroeste oeste noroeste".split()
 
 DISTRIBUCIONES = (
