@@ -20,42 +20,35 @@ alineado con el mapa.
 
 ## De dónde salen
 
-Cada sección tiene su propio origen y su propia convención de nombres:
+Todos los mapas son regionales, un PNG por región, en `assets/maps/geografia/` (en `.gitignore`):
 
-| Sección | Origen | Nombre del archivo |
+| Sección | Variable | Archivo |
 |---|---|---|
-| Geografía | `assets/maps/geografia/<tema>/` | `<tema>_<cvegeo>.png` |
-| Demografía | `assets/maps/demografia/<subdir>/` | `<subdir>_<cvegeo>.png` |
-| Historia | `assets/maps/historia/` | `ubicacion_<cvegeo>.png` |
+| Geografía | `ge_<clave>_mapa` | `<tema>/<tema>_<Región>.png` (también `.jpg`, `.jpeg`, `.pdf`) |
+| Demografía | `de_mapa_grado_intensidad_migratoria` | `migracion/migracion_<Región>.png` |
+| Demografía | `de_mapa_porcentaje_pobreza_multidimensional` | `pobreza/pobreza_<Región>.png` |
+| Demografía | `de_mapa_indice_marginacion_municipio` | `marginacion/marginacion_<Región>.png` |
+| Historia | `hi_mapa_localizacion` | `mapas_regionales/<slug>.png` |
 
-`<cvegeo>` es la clave con el prefijo del estado: el municipio 39 es `14039`.
+`<Región>` es el nombre del catálogo tal cual, con espacios y acentos: `Altos Norte`, `Ciénega`,
+`Costa-Sierra Occidental`. Por los espacios, la ruta va dentro de `\detokenize`.
 
-Los tres directorios están en `.gitignore`. Se descargan de Google Drive en la primera corrida, con
-las URL de `.env/.env.geografia` y `.env/.env.demografia`, y no se vuelven a descargar si ya están.
-
-Geografía comprueba que cada carpeta de tema tenga al menos 125 archivos antes de darla por completa.
+Historia usa otro nombre de archivo (`norte`, `altos_n`, `costa_sierra`…): la tabla está en
+`REGION_MAP_FILES` de `pipelines/historia/extract.py`.
 
 ### Temas de geografía
 
-`TOPIC_FOLDERS` en `pipelines/geografia/helpers/maps.py` mapea la clave corta a su carpeta: `base` →
+`TOPIC_FILES` en `pipelines/geografia/helpers/maps.py` mapea la clave corta al tema: `base` →
 `mapa_base`, `geo` → `geologia`, `ed` → `edafologia`, y así con los 21 temas.
 
-`FOLDER_ALIASES` da nombres alternativos para las carpetas que el área ha entregado con distinto
-nombre: `pendientes` o `pendiente_clasificada`, `erosion_pot` o `erosion_potencial`. Si llega una
-carpeta con un nombre nuevo, se agrega ahí en vez de renombrar los archivos.
+### Si falta un mapa
 
-### Cómo encuentra el archivo
-
-`_find_map` no exige un nombre exacto: normaliza el nombre del archivo (sin acentos, en minúsculas) y
-acepta que termine con la CVEGEO completa, con la clave de tres dígitos o con el nombre del municipio
-normalizado. Eso absorbe las variaciones entre entregas.
-
-Si no encuentra el mapa de un tema, usa `templates/assets/mapa_placeholder.png` y marca
-`ge_<tema>_mapa_activo` en falso, para que el template pueda omitir la sección.
+Se usa `templates/assets/mapa_placeholder.png`. En geografía, además, `ge_<clave>_mapa_activo` queda
+en falso para que el template pueda omitir la sección.
 
 ## Versión ligera
 
-De cada mapa se guarda una versión comprimida en `output/maps/<seccion>/<cvegeo>/<clave>.jpg`:
+De cada mapa se guarda una versión comprimida en `output/maps/<seccion>/.../<clave>.jpg`:
 
 | Parámetro | Valor |
 |---|---|
