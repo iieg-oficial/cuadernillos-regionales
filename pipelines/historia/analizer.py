@@ -82,7 +82,10 @@ class Analizer(Stage):
         toponimia = _normalize(input_data.get("toponimia") or "") or ND
         contexto = _normalize(input_data.get("contexto_historico") or "") or ND
         mapa_path = input_data.get("mapa_path") or MAPA_PLACEHOLDER
-        nombre = input_data.get("municipio_nombre", "")
+        region = input_data.get("region_nombre")
+        nombre = (
+            f"la región {region}" if region else input_data.get("municipio_nombre", "")
+        )
 
         Logger.info("Historia: análisis completo")
         return {

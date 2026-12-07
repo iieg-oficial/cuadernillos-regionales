@@ -2,7 +2,9 @@ from pathlib import Path
 
 from core.constants import ND
 from core.pipelines.stage import Stage
+from core.settings import DemografiaSettings
 from core.utils.logger import Logger
+from core.utils.maps import get_draft_path
 from core.utils.regions import Region, get_all_regions
 from pipelines.demografia.helpers.regional import (
     frase_mayor_intensidad,
@@ -16,6 +18,17 @@ from pipelines.demografia.helpers.regional import (
 )
 
 MAPA_PLACEHOLDER = Path("templates/assets/mapa_placeholder.png")
+MAPS_DIR = Path("assets/maps/geografia")
+
+
+def _mapa_region(tema: str, region: Region) -> Path:
+    """Mapa regional `<tema>/<tema>_<Región>.png`; placeholder si no existe."""
+    path = MAPS_DIR / tema / f"{tema}_{region.nombre}.png"
+    if not path.is_file():
+        return MAPA_PLACEHOLDER
+    if DemografiaSettings().DEMOGRAFIA_MAPS_QUALITY == "draft":
+        return get_draft_path(path, f"demografia/{region.clave}", tema)
+    return path
 
 
 def _mapa_latex(
@@ -28,7 +41,7 @@ def _mapa_latex(
     bloque = (
         f"\\mapatitulo*{{{caption}}}\n"
         + (f"\\label{{{label}}}\n" if label else "")
-        + f"\\mapafijo[{ancho}]{{{path}}}"
+        + f"\\mapafijo[{ancho}]{{\\detokenize{{{path.as_posix()}}}}}"
     )
     if fuentes:
         lineas = [f"Fuente: & {fuentes[0]}\\\\"]
@@ -298,7 +311,7 @@ class Analizer(Stage):
             ]
 
         ctx["de_mapa_grado_intensidad_migratoria"] = _mapa_latex(
-            MAPA_PLACEHOLDER,
+            _mapa_region("migracion", self.region),
             "Grado de Intensidad Migratoria a Estados Unidos en la región"
             f" {self.region.nombre} y el resto de municipios de Jalisco,"
             f" {ANIO_CENSO}",
@@ -393,7 +406,7 @@ class Analizer(Stage):
         ctx["de_tabla_pobreza_municipios"] = tabla
 
         ctx["de_mapa_porcentaje_pobreza_multidimensional"] = _mapa_latex(
-            MAPA_PLACEHOLDER,
+            _mapa_region("pobreza", self.region),
             "Porcentaje de población en situación de pobreza multidimensional"
             f" en la región {self.region.nombre} y el resto de municipios de"
             f" Jalisco, {ANIO_CENSO}",
@@ -464,7 +477,7 @@ class Analizer(Stage):
             "de_tabla_marginacion_p2_b1": b1,
             "de_tabla_marginacion_p2_b2": b2,
             "de_mapa_indice_marginacion_municipio": _mapa_latex(
-                MAPA_PLACEHOLDER,
+                _mapa_region("marginacion", self.region),
                 f"Grado de marginación en la región {self.region.nombre}"
                 f" y el resto de municipios de Jalisco, {ANIO_CENSO}",
                 [

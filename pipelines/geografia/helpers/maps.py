@@ -4,7 +4,7 @@ from core.settings import GeografiaSettings
 from core.utils.maps import get_draft_path
 from core.utils.regions import get_region_nombre
 
-MAPS_DIR = Path("assets/maps/geografia/regiones")
+MAPS_DIR = Path("assets/maps/geografia")
 MAPA_PLACEHOLDER = r"\mapageo{templates/assets/mapa_placeholder.png}"
 
 TOPIC_FILES = {
