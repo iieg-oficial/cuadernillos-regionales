@@ -308,8 +308,9 @@ def _migracion(ctx, ids, nombres) -> list[Check]:
                     mayor[campo],
                 )
             )
-        # docs: "municipios de la región con mayor índice" = pos_region 1
-        esperado = {nombres[mid] for mid, r in reg.items() if r["pos_region"] == 1}
+        # docs/variables-demografia.md: el de pos_region 1 y todos los de su mismo grado
+        grado_top = next(r["grado"] for r in reg.values() if r["pos_region"] == 1)
+        esperado = {nombres[mid] for mid, r in reg.items() if r["grado"] == grado_top}
         frase = ctx["de_frase_mayor_intensidad"]
         iguales = _mencionados(frase, nombres.values()) == esperado
         out.append(
@@ -319,7 +320,7 @@ def _migracion(ctx, ids, nombres) -> list[Check]:
                 frase,
                 ", ".join(sorted(esperado)),
                 OK if iguales else DIFF,
-                "" if iguales else "docs: mayor índice; el pipeline agrupa por grado",
+                "",
             )
         )
     return out
