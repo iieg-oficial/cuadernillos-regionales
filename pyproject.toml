@@ -31,6 +31,7 @@ known-first-party = ["core", "pipelines"]
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401"]
+"scripts/**" = ["E501"]  # líneas largas de SQL
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
