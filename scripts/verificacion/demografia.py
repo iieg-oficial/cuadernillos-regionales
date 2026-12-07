@@ -388,6 +388,7 @@ def _pobreza(ctx, ids, nombres) -> list[Check]:
                    RANK() OVER (PARTITION BY anio ORDER BY pobreza_porcentaje DESC) AS lugar
             FROM stg_pobreza_multidimensional_datos
             WHERE cve_mun LIKE '14%' AND anio IN (2015, 2020)
+              AND substr(cve_mun, 3)::int = ANY(:ids)
         )
         SELECT cve_mun,
                MAX(pct) FILTER (WHERE anio = 2015) AS pct_2015,
@@ -396,6 +397,7 @@ def _pobreza(ctx, ids, nombres) -> list[Check]:
                MAX(lugar) FILTER (WHERE anio = 2020) AS lugar_2020,
                MAX(pct) FILTER (WHERE anio = 2020) - MAX(pct) FILTER (WHERE anio = 2015) AS var_pp
         FROM p GROUP BY cve_mun""",
+        ids=list(ids),
     )
     out += check_tabla(
         S,
@@ -408,7 +410,7 @@ def _pobreza(ctx, ids, nombres) -> list[Check]:
             for r in rows
             if int(r["cve_mun"][2:]) in ids
         },
-        nota="lugar: RANK entre los 125 municipios; el pipeline rankea dentro de la región",
+        nota="lugar: RANK dentro de la región (encabezado «Lugar regional»)",
     )
     return out
 
