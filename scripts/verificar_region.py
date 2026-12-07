@@ -1,4 +1,4 @@
-"""Verifica con SQL independiente los valores de demografía y economía de una región.
+"""Verifica con SQL independiente los valores de demografía, economía, gobierno y geografía de una región.
 
 Uso: uv run python -m scripts.verificar_region --region 01 [--seccion economia]
 """
@@ -13,12 +13,16 @@ from rich.table import Table
 from core.utils.regions import get_region_by_clave
 from pipelines.demografia.pipeline import Demografia
 from pipelines.economia.pipeline import Economia
-from scripts.verificacion import demografia, economia
+from pipelines.geografia.pipeline import Geografia
+from pipelines.gobierno_y_seguridad.pipeline import GobiernoYSeguridad
+from scripts.verificacion import demografia, economia, geografia, gobierno_y_seguridad
 from scripts.verificacion.comparar import DIFF, ND_CONSISTENTE, OK
 
 SECCIONES = {
     "demografia": (Demografia, demografia),
     "economia": (Economia, economia),
+    "gobierno_y_seguridad": (GobiernoYSeguridad, gobierno_y_seguridad),
+    "geografia": (Geografia, geografia),
 }
 COLORES = {OK: "green", DIFF: "red", ND_CONSISTENTE: "yellow"}
 
