@@ -110,3 +110,8 @@ fix:
 [group("test")]
 test:
     uv run pytest
+
+# Verifica con SQL independiente los valores de demografía y economía de una región
+[group("test")]
+verificar clave:
+    uv run python -m scripts.verificar_region --region {{clave}}
