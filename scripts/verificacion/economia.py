@@ -50,11 +50,11 @@ IMSS_FECHAS = """
 
 
 def _sumas(v: str = "") -> str:
-    """t* = solo filas con sector_economico_4; t*_todo = todas las filas."""
+    """t* = filas con sector_economico_4; t*_todo = trabajadores asegurados (ta)."""
     return ", ".join(
         f"SUM({v}asegurados) FILTER (WHERE {v}fecha_corte = fe.{t} "
         f"AND {v}sector_economico_4 IS NOT NULL) AS {t}, "
-        f"SUM({v}asegurados) FILTER (WHERE {v}fecha_corte = fe.{t}) AS {t}_todo"
+        f"SUM({v}ta) FILTER (WHERE {v}fecha_corte = fe.{t}) AS {t}_todo"
         for t in ("t0", "t1", "t2")
     )
 
@@ -274,10 +274,10 @@ def _imss(ctx, ids, nombres) -> list[Check]:
     out.append(
         check(
             S,
-            "ec_total_trabajadores_imss vs total sin filtro sector_economico_4",
+            "ec_total_trabajadores_imss vs SUM(ta)",
             ctx["ec_total_trabajadores_imss"],
             r["rt0_todo"],
-            "el total del pipeline excluye filas con sector_economico_4 NULL",
+            "las filas sin sector_economico_4 son no_trabajadores (ta = 0)",
         )
     )
 
