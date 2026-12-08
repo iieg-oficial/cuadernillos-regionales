@@ -150,6 +150,23 @@ def _tol(var, valor, objetivo, tol, nota="") -> Check:
     )
 
 
+def _suma(*valores):
+    return None if any(v is None for v in valores) else sum(valores)
+
+
+def _menor(var, valor, limite, tol) -> Check:
+    """Verifica `valor <= limite`; `tol` solo absorbe precisión numérica."""
+    ok = valor is not None and limite is not None and valor <= limite + tol
+    return Check(
+        S,
+        var,
+        "N/D" if valor is None else f"{valor:,.4f}",
+        "N/D" if limite is None else f"<= {limite:,.4f}",
+        OK if ok else DIFF,
+        "" if ok else "relación entre superficies inválida",
+    )
+
+
 def _celda(var, mostrado, valor, nota="") -> Check:
     if mostrado is None:
         return Check(S, var, "ausente", str(valor), DIFF, "falta en el contexto")
@@ -400,6 +417,9 @@ def _aguas_anp(ctx, c) -> list[Check]:
         ("ge_anp_pct_federal", "ge_anp_sup_federal"),
         ("ge_anp_pct_estatal", "ge_anp_sup_estatal"),
         ("ge_anp_pct_municipal", "ge_anp_sup_municipal"),
+        ("ge_anp_pct_advc", "ge_anp_sup_advc"),
+        ("ge_anp_pct_ramsar", "ge_anp_sup_ramsar"),
+        ("ge_anp_pct_figuras_conservacion", "ge_anp_sup_figuras_conservacion"),
     ]
     sel = ", ".join(
         f"100 * {s} / (ge_dg_superficie_region_km2 * 100) AS {p}" for p, s in pares
@@ -413,8 +433,11 @@ def _aguas_anp(ctx, c) -> list[Check]:
         + ge_ac_pct_sin_informacion_disponibilidad AS a,
         ge_ac_pct_sobreexplotado + ge_ac_pct_no_sobreexplotado
         + ge_ac_pct_sin_informacion_condicion AS b,
+        ge_anp_sup_advc AS advc, ge_anp_sup_federal AS fed,
         ge_anp_sup_federal + ge_anp_sup_estatal + ge_anp_sup_municipal AS s,
         ge_anp_superficie_protegida_ha AS p,
+        ge_anp_sup_ramsar AS ram, ge_anp_sup_figuras_conservacion AS fig,
+        ge_dg_superficie_region_km2 * 100 AS sup_reg,
         ge_anp_sup_humedales - ge_anp_superficie_humedales_ha AS h
         FROM {T}.ge_regiones WHERE clave_region = :c""",
         c=c,
@@ -423,15 +446,21 @@ def _aguas_anp(ctx, c) -> list[Check]:
         _tol("ge_ac: disponibilidad (%)", r["a"], 100, 0.01, "no suma 100")
     )
     out.append(_tol("ge_ac: condición (%)", r["b"], 100, 0.01, "no suma 100"))
-    out.append(
-        _tol(
-            "ge_anp: federal+estatal+municipal vs protegida (ha)",
-            r["s"],
-            r["p"],
-            r["p"] * 1e-3,
-            "ámbitos no suman la superficie protegida (¿traslapes?)",
-        )
-    )
+    # Las uniones geométricas pueden traslaparse: no se exige igualdad con la suma de
+    # ámbitos, sino las relaciones que siempre deben cumplirse. La tolerancia (1 m²)
+    # solo absorbe la precisión numérica.
+    tol = 1e-4
+    relaciones = [
+        ("ADVC <= federal", r["advc"], r["fed"]),
+        ("ANP <= federal+estatal+municipal", r["p"], r["s"]),
+        ("ANP <= figuras de conservación", r["p"], r["fig"]),
+        ("Ramsar <= figuras de conservación", r["ram"], r["fig"]),
+        ("figuras <= ANP + Ramsar", r["fig"], _suma(r["p"], r["ram"])),
+        ("ANP <= superficie regional", r["p"], r["sup_reg"]),
+        ("Ramsar <= superficie regional", r["ram"], r["sup_reg"]),
+        ("figuras <= superficie regional", r["fig"], r["sup_reg"]),
+    ]
+    out += [_menor(f"ge_anp: {n} (ha)", v, lim, tol) for n, v, lim in relaciones]
     out.append(
         _tol(
             "ge_anp: sup_humedales - superficie_humedales_ha",
