@@ -385,8 +385,16 @@ def _aguas_anp(ctx, c) -> list[Check]:
     pares = [
         ("ge_ac_pct_con_disponibilidad", "ge_ac_sup_con_disponibilidad"),
         ("ge_ac_pct_sin_disponibilidad", "ge_ac_sup_sin_disponibilidad"),
+        (
+            "ge_ac_pct_sin_informacion_disponibilidad",
+            "ge_ac_sup_sin_informacion_disponibilidad",
+        ),
         ("ge_ac_pct_sobreexplotado", "ge_ac_sup_sobreexplotado"),
         ("ge_ac_pct_no_sobreexplotado", "ge_ac_sup_no_sobreexplotado"),
+        (
+            "ge_ac_pct_sin_informacion_condicion",
+            "ge_ac_sup_sin_informacion_condicion",
+        ),
         ("ge_anp_pct_superficie_protegida", "ge_anp_superficie_protegida_ha"),
         ("ge_anp_pct_humedales", "ge_anp_superficie_humedales_ha"),
         ("ge_anp_pct_federal", "ge_anp_sup_federal"),
@@ -401,8 +409,10 @@ def _aguas_anp(ctx, c) -> list[Check]:
         _celda(p, ctx.get(p), r[p], f"≠ {s} / superficie regional") for p, s in pares
     ]
     r = _uno(
-        f"""SELECT ge_ac_pct_con_disponibilidad + ge_ac_pct_sin_disponibilidad AS a,
-        ge_ac_pct_sobreexplotado + ge_ac_pct_no_sobreexplotado AS b,
+        f"""SELECT ge_ac_pct_con_disponibilidad + ge_ac_pct_sin_disponibilidad
+        + ge_ac_pct_sin_informacion_disponibilidad AS a,
+        ge_ac_pct_sobreexplotado + ge_ac_pct_no_sobreexplotado
+        + ge_ac_pct_sin_informacion_condicion AS b,
         ge_anp_sup_federal + ge_anp_sup_estatal + ge_anp_sup_municipal AS s,
         ge_anp_superficie_protegida_ha AS p,
         ge_anp_sup_humedales - ge_anp_superficie_humedales_ha AS h
@@ -410,9 +420,9 @@ def _aguas_anp(ctx, c) -> list[Check]:
         c=c,
     )
     out.append(
-        _tol("ge_ac: con + sin disponibilidad (%)", r["a"], 100, 0.01, "no suma 100")
+        _tol("ge_ac: disponibilidad (%)", r["a"], 100, 0.01, "no suma 100")
     )
-    out.append(_tol("ge_ac: sobreexplotado + no (%)", r["b"], 100, 0.01, "no suma 100"))
+    out.append(_tol("ge_ac: condición (%)", r["b"], 100, 0.01, "no suma 100"))
     out.append(
         _tol(
             "ge_anp: federal+estatal+municipal vs protegida (ha)",
@@ -487,7 +497,8 @@ def _servicios(ctx, c) -> list[Check]:
         ("ge_ie_infraestructura", "tipo_infraestructura", "ge_ene"),
     ):
         tot = _uno(
-            f"SELECT SUM(cantidad) AS t, MAX(ABS(porcentaje - 100.0 * cantidad / "
+            f"SELECT SUM(cantidad) AS t, SUM(porcentaje) AS p, "
+            f"MAX(ABS(porcentaje - 100.0 * cantidad / "
             f"(SELECT SUM(cantidad) FROM {T}.{tabla} WHERE clave_region = :c))) AS d "
             f"FROM {T}.{tabla} WHERE clave_region = :c",
             c=c,
@@ -510,6 +521,8 @@ def _servicios(ctx, c) -> list[Check]:
                     "≠ Σ cantidad",
                 )
             )
+        else:
+            out.append(_tol(f"{tabla}: suma (%)", tot["p"], 100, 0.01, "no suma 100"))
         top = filas(
             DB,
             f"SELECT {cat} AS n, cantidad AS q, porcentaje AS p FROM {T}.{tabla} "
