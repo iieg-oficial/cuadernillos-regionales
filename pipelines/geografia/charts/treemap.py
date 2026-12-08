@@ -396,7 +396,8 @@ def plot_proportional_blocks(categories, values, topic_key, output_path):
 
 def plot_stacked_pair(row_data, topic_key, output_path):
     _setup_style()
-    row_data = [(label, _with_missing(vals)) for label, vals in row_data]
+    if topic_key != "acuiferos":
+        row_data = [(label, _with_missing(vals)) for label, vals in row_data]
     segments = [(label, _ordered_segments(topic_key, vals)) for label, vals in row_data]
     legend_order = _stacked_legend_order(topic_key, row_data)
     colors = _build_color_lookup(topic_key, legend_order)

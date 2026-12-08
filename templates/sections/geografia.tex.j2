@@ -585,12 +585,15 @@ Respecto a su condición, el << ge_ac_pct_sobreexplotado >> \% de la superficie 
 \multicolumn{3}{r}{\small\textbf{(continúa)}} \\
 \endfoot
 \hline
+\tablefooterrow{3}{Nota: & La superficie sin clasificación corresponde a sectores del territorio regional sin cobertura o clasificación en los datos utilizados.}
 \tablefooterrow{3}{Fuente: & IIEG, con base en CONAGUA. Disponibilidad media anual de aguas subterráneas, 2023.}
 \endlastfoot
 
 Con disponibilidad & << ge_ac_sup_con_disponibilidad >> & << ge_ac_pct_con_disponibilidad >> \\
 \hline
 Sin disponibilidad & << ge_ac_sup_sin_disponibilidad >> & << ge_ac_pct_sin_disponibilidad >> \\
+\hline
+Sin clasificación & << ge_ac_sup_sin_informacion_disponibilidad | default("\\ND") >> & << ge_ac_pct_sin_informacion_disponibilidad | default("\\ND") >> \\
 \hline
 
 \end{longtable}
@@ -622,12 +625,15 @@ Sin disponibilidad & << ge_ac_sup_sin_disponibilidad >> & << ge_ac_pct_sin_dispo
 \multicolumn{3}{r}{\small\textbf{(continúa)}} \\
 \endfoot
 \hline
+\tablefooterrow{3}{Nota: & La superficie sin clasificación corresponde a sectores del territorio regional sin cobertura o clasificación en los datos utilizados.}
 \tablefooterrow{3}{Fuente: & IIEG, con base en CONAGUA. Condición de acuíferos, 2023.}
 \endlastfoot
 
 No sobreexplotado & << ge_ac_sup_no_sobreexplotado >> & << ge_ac_pct_no_sobreexplotado >> \\
 \hline
 Sobreexplotado & << ge_ac_sup_sobreexplotado >> & << ge_ac_pct_sobreexplotado >> \\
+\hline
+Sin clasificación & << ge_ac_sup_sin_informacion_condicion | default("\\ND") >> & << ge_ac_pct_sin_informacion_condicion | default("\\ND") >> \\
 \hline
 
 \end{longtable}

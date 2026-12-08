@@ -157,6 +157,9 @@ class Analizer(Stage):
                 {
                     "No sobreexplotado": scalars["ge_ac_pct_no_sobreexplotado"],
                     "Sobreexplotado": scalars["ge_ac_pct_sobreexplotado"],
+                    "Sin clasificación": scalars.get(
+                        "ge_ac_pct_sin_informacion_condicion"
+                    ),
                 },
             ),
             (
@@ -164,6 +167,9 @@ class Analizer(Stage):
                 {
                     "Con disponibilidad": scalars["ge_ac_pct_con_disponibilidad"],
                     "Sin disponibilidad": scalars["ge_ac_pct_sin_disponibilidad"],
+                    "Sin clasificación": scalars.get(
+                        "ge_ac_pct_sin_informacion_disponibilidad"
+                    ),
                 },
             ),
         ]
