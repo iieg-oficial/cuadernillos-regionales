@@ -36,7 +36,7 @@ Los títulos de este inventario conservan los marcadores del borrador para su tr
 | D23 | Porcentaje de vegetación moderada y densa de los municipios de la región  <<nv_nombre_region>> | 2 | `tabla_ge_ndvi_municipios` | `ge_ndvi_municipios` |
 | D24 | NDWI promedio de la región <<nw_nombre_region>> | 3 | `tabla_ge_ndwi` | `ge_ndwi_categorias` |
 | D25 | Porcentaje de condición moderada y alta de humedad en vegetación de los municipios de la región <<nw_nombre_region>> | 2 | `tabla_ge_ndwi_municipios` | `ge_ndwi_municipios` |
-| D18 | Áreas naturales protegidas y humedales de la región <<an_nombre_region>> | 3 | `tabla_ge_anp` | Filas explícitas |
+| D18 | Superficie de áreas naturales protegidas y sitios Ramsar de la región <<an_nombre_region>> | 3 | `tabla_ge_anp` | Filas explícitas |
 | D19 | Porcentaje de superficie protegida y de humedales de los municipios de la región <<an_nombre_region>> | 3 | `tabla_ge_anp_municipios` | `ge_anp_municipios` |
 | D26 | NDDI promedio de la región <<sq_nombre_region>> | 3 | `tabla_ge_sequia` | `ge_ds_categorias` |
 | D27 | Porcentaje de las categorías de mayor sequedad de los municipios de la región <<sq_nombre_region>> | 2 | `tabla_ge_ds_municipios` | `ge_ds_municipios` |
@@ -240,6 +240,8 @@ La correspondencia que sigue es nominal y semántica de plantilla; **no valida q
 | `an_sup_municipal` | `ge_anp_sup_municipal` |
 | `an_pct_municipal` | `ge_anp_pct_municipal` |
 | `an_sup_humedales` | `ge_anp_sup_humedales` |
+
+Las variables `ge_anp_sup_advc`, `ge_anp_pct_advc`, `ge_anp_sup_ramsar`, `ge_anp_pct_ramsar`, `ge_anp_sup_figuras_conservacion` y `ge_anp_pct_figuras_conservacion` son exclusivas del producto regional y no tienen equivalente municipal. `ge_anp_sup_federal` incluye las ADVC certificadas; los sitios Ramsar no se cuentan como ANP.
 | `sq_nombre_region` | `nombre_region` |
 | `sq_categoria_predominante` | `ge_ds_dominante` |
 | `sq_porcentaje_predominante` | `ge_ds_dominante_pct` |
