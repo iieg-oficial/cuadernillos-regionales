@@ -12,7 +12,68 @@ Cada entrada lleva:
 
 ---
 
-## 2026-12-08 — `cuadernillos_geo`: carga de `geografia_regional_2026.sql`
+## 2026-12-08 (2) — `cuadernillos_geo`: ANP sin Ramsar y con ADVC
+
+- **Base:** `cuadernillos_geo`, esquema `cuadernillos_tab`.
+- **Servidor:** localhost:5434, contenedor `iieg_postgres`.
+- **Archivo cargado:** `geografia_regional_2026.sql` (versión de las 12:32), la entrega que acompaña a #39.
+- **Reemplaza a:** la carga anterior del mismo día (entrada siguiente).
+- **Cómo se cargó:**
+  - con el mismo procedimiento que la entrada siguiente;
+  - el conteo de filas de las 31 tablas es igual al del archivo;
+  - antes de cargar se sacó un respaldo del esquema y se exportaron las tablas a CSV para comparar.
+
+### Qué cambió
+
+Solo cambiaron las ANP. Las otras 29 tablas son idénticas, celda por celda.
+
+**Columnas nuevas en `ge_regiones`:**
+
+- `ge_anp_sup_advc`
+- `ge_anp_pct_advc`
+- `ge_anp_sup_ramsar`
+- `ge_anp_pct_ramsar`
+- `ge_anp_sup_figuras_conservacion`
+- `ge_anp_pct_figuras_conservacion`
+
+**Criterio nuevo:**
+
+- los sitios Ramsar ya no se cuentan como ANP;
+- las ADVC certificadas se suman a federal.
+
+**Efecto en `ge_regiones` (región con su clave de `cuadernillos_geo`):**
+
+| Región | Número de ANP | Superficie protegida (ha) | Superficie federal (ha) |
+|---|---|---|---|
+| Centro (01) | = | = | 28,802 → 28,992 |
+| Altos Norte (02) | 6 → 5 | 21,873 → 21,665 | 1,096 → 1,250 |
+| Ciénega (04) | 3 → 2 | 18,782 → 16,766 | = |
+| Costa-Sierra Occidental (05) | = | = | 243,660 → 250,858 |
+| Costa Sur (06) | 17 → 9 | 86,213 → 81,350 | 80,851 → 81,350 |
+| Lagunas (07) | 4 → 2 | 15,304 → 1,698 | 1,132 → 1,698 |
+| Sierra de Amula (09) | = | = | 65,227 → 65,731 |
+| Sur (10) | 7 → 5 | 51,731 → 50,230 | = |
+| Sureste (11) | 5 → 4 | 15,725 → 13,412 | = |
+| Valles (12) | 6 → 5 | 92,557 → 90,734 | = |
+
+**Otros cambios:**
+
+- En Lagunas el ámbito predominante pasa de "ramsar" a "federal".
+- `ge_anp_pct_superficie_protegida_estado` baja de 11.31 a 10.97 % en todas las regiones.
+- También cambian los porcentajes y municipios extremos que dependen de estas cifras: `ge_anp_pct_*` y `ge_anp_municipio_*`.
+- **`ge_anp_municipios`:** cambian 96 celdas. Se reordena el ranking municipal de protección y humedales; por ejemplo, en Lagunas Atoyac deja de ser el primero (24.74 → 0 % protegido) y pasa San Martín Hidalgo (3.88 %).
+
+### Efecto en la verificación
+
+Con el código de `develop`, que ya incluye #37 y #39, la verificación de geografía en las 12 regiones pasó de 73 DIFF (carga anterior y código anterior) a 55. La baja se debe a los datos nuevos y a las comprobaciones nuevas de #37 y #39. Ya no hay DIFF de ANP ni de acuíferos. Siguen pendientes:
+
+- la precipitación anual;
+- la cobertura de sequía, erosión y clima;
+- la superficie regional contra la geología.
+
+---
+
+## 2026-12-08 (1) — `cuadernillos_geo`: carga de `geografia_regional_2026.sql`
 
 - **Base:** `cuadernillos_geo`, esquema `cuadernillos_tab`.
 - **Servidor:** localhost:5434, contenedor `iieg_postgres`.
