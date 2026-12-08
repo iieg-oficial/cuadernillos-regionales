@@ -585,12 +585,15 @@ Respecto a su condición, el << ge_ac_pct_sobreexplotado >> \% de la superficie 
 \multicolumn{3}{r}{\small\textbf{(continúa)}} \\
 \endfoot
 \hline
+\tablefooterrow{3}{Nota: & La superficie sin clasificación corresponde a sectores del territorio regional sin cobertura o clasificación en los datos utilizados.}
 \tablefooterrow{3}{Fuente: & IIEG, con base en CONAGUA. Disponibilidad media anual de aguas subterráneas, 2023.}
 \endlastfoot
 
 Con disponibilidad & << ge_ac_sup_con_disponibilidad >> & << ge_ac_pct_con_disponibilidad >> \\
 \hline
 Sin disponibilidad & << ge_ac_sup_sin_disponibilidad >> & << ge_ac_pct_sin_disponibilidad >> \\
+\hline
+Sin clasificación & << ge_ac_sup_sin_informacion_disponibilidad | default("\\ND") >> & << ge_ac_pct_sin_informacion_disponibilidad | default("\\ND") >> \\
 \hline
 
 \end{longtable}
@@ -622,12 +625,15 @@ Sin disponibilidad & << ge_ac_sup_sin_disponibilidad >> & << ge_ac_pct_sin_dispo
 \multicolumn{3}{r}{\small\textbf{(continúa)}} \\
 \endfoot
 \hline
+\tablefooterrow{3}{Nota: & La superficie sin clasificación corresponde a sectores del territorio regional sin cobertura o clasificación en los datos utilizados.}
 \tablefooterrow{3}{Fuente: & IIEG, con base en CONAGUA. Condición de acuíferos, 2023.}
 \endlastfoot
 
 No sobreexplotado & << ge_ac_sup_no_sobreexplotado >> & << ge_ac_pct_no_sobreexplotado >> \\
 \hline
 Sobreexplotado & << ge_ac_sup_sobreexplotado >> & << ge_ac_pct_sobreexplotado >> \\
+\hline
+Sin clasificación & << ge_ac_sup_sin_informacion_condicion | default("\\ND") >> & << ge_ac_pct_sin_informacion_condicion | default("\\ND") >> \\
 \hline
 
 \end{longtable}
@@ -1313,13 +1319,13 @@ Las categorías de condición hídrica moderada y de alta humedad en la vegetaci
 % & INEGI. Marco Geoestadístico, 2025.}
 <% endif %>
 
-\subsubsection{Áreas naturales protegidas y humedales}
+\subsubsection{Áreas naturales protegidas, sitios Ramsar y humedales}
 
-Con base en la información de Áreas Naturales Protegidas (CONANP, 2025) y del Inventario Nacional de Humedales (CONAGUA, 2021), en la región << nombre_region >> se registran << ge_anp_numero_anp >> áreas naturales protegidas. La superficie incluida en alguna categoría de protección suma << ge_anp_superficie_protegida_ha >> hectáreas, equivalentes al << ge_anp_pct_superficie_protegida >> \% del territorio regional, en comparación con el << ge_anp_pct_superficie_protegida_estado >> \% a escala estatal. Las superficies por jurisdicción pueden traslaparse. La superficie protegida total corresponde a la unión geométrica de las áreas protegidas.
+Con base en la información de Áreas Naturales Protegidas (CONANP, << ge_anio.anp >>) y del Inventario Nacional de Humedales (CONAGUA, 2021), <% if ge_anp_hay.dato_anp %><% if ge_anp_hay.anp %>en la región << nombre_region >> se <% if ge_anp_hay.una %>registra << ge_anp_numero_anp >> área natural protegida<% else %>registran << ge_anp_numero_anp >> áreas naturales protegidas<% endif %>. La región cuenta con << ge_anp_superficie_protegida_ha >> hectáreas de áreas naturales protegidas, equivalentes al << ge_anp_pct_superficie_protegida >> \% de su superficie territorial, en comparación con el << ge_anp_pct_superficie_protegida_estado >> \% a escala estatal.<% else %>en la región << nombre_region >> no se registran áreas naturales protegidas.<% endif %><% else %>no se dispone de información sobre las áreas naturales protegidas de la región << nombre_region >>.<% endif %> <% if ge_anp_hay.anp %><% if ge_anp_hay.ambito %>Por ámbito de competencia, predomina el ámbito << ge_anp_ambito_predominante >>, que abarca el << ge_anp_pct_ambito_predominante >> \% del territorio regional.<% else %>No fue posible determinar el ámbito de competencia predominante.<% endif %> <% if ge_anp_hay.advc %>Dentro de las áreas de competencia federal, << ge_anp_sup_advc >> hectáreas (<< ge_anp_pct_advc >> \% del territorio regional) corresponden a áreas destinadas voluntariamente a la conservación (ADVC) certificadas.<% elif ge_anp_hay.dato_advc %>La región no registra áreas destinadas voluntariamente a la conservación (ADVC) certificadas.<% endif %><% endif %>
 
-Por ámbito de competencia, << ge_anp_ambito_predominante >> concentra la mayor superficie protegida, equivalente al << ge_anp_pct_ambito_predominante >> \% del territorio regional. Los humedales ocupan << ge_anp_superficie_humedales_ha >> hectáreas, equivalentes al << ge_anp_pct_humedales >> \% de la región.
+<% if ge_anp_hay.dato_ramsar %><% if ge_anp_hay.ramsar %>Asimismo, la región presenta << ge_anp_sup_ramsar >> hectáreas correspondientes a sitios Ramsar (<< ge_anp_pct_ramsar >> \% del territorio regional), designación internacional que por sí misma no constituye un decreto de área natural protegida.<% if ge_anp_hay.anp and ge_anp_hay.dato_conjunto %> En conjunto, ambas figuras de conservación abarcan << ge_anp_sup_figuras_conservacion >> hectáreas, equivalentes al << ge_anp_pct_figuras_conservacion >> \% del territorio regional.<% endif %><% else %>La región no registra sitios Ramsar.<% endif %><% else %>No se dispone de información sobre los sitios Ramsar de la región.<% endif %> <% if ge_anp_hay.humedales %>Los humedales ocupan << ge_anp_superficie_humedales_ha >> hectáreas, equivalentes al << ge_anp_pct_humedales >> \% de la región.<% else %>No se dispone de información sobre los humedales de la región.<% endif %>
 
-<< ge_anp_municipio_mayor_proteccion >> registra la mayor proporción de superficie bajo alguna categoría de protección, con el << ge_anp_pct_municipio_mayor_proteccion >> \%, mientras que << ge_anp_municipio_menor_proteccion >> registra el << ge_anp_pct_municipio_menor_proteccion >> \%. En cuanto a los humedales, << ge_anp_municipio_mayor_humedales >> presenta la mayor proporción, con el << ge_anp_pct_municipio_mayor_humedales >> \% de su territorio.
+<% if ge_anp_hay.extremos_anp or ge_anp_hay.extremo_humedales %><% if ge_anp_hay.extremos_anp %><< ge_anp_municipio_mayor_proteccion >> registra la mayor proporción de superficie de áreas naturales protegidas, con el << ge_anp_pct_municipio_mayor_proteccion >> \%, mientras que << ge_anp_municipio_menor_proteccion >> registra el << ge_anp_pct_municipio_menor_proteccion >> \%.<% endif %><% if ge_anp_hay.extremo_humedales %> En cuanto a los humedales, << ge_anp_municipio_mayor_humedales >> presenta la mayor proporción, con el << ge_anp_pct_municipio_mayor_humedales >> \% de su territorio.<% endif %><% endif %>
 
 \newpage
 \setlength{\tabcolsep}{3pt}
@@ -1329,7 +1335,7 @@ Por ámbito de competencia, << ge_anp_ambito_predominante >> concentra la mayor 
   >{\raggedleft\arraybackslash}m{\dimexpr0.30\linewidth - 2\tabcolsep\relax}
   >{\raggedleft\arraybackslash}m{\dimexpr0.30\linewidth - 2\tabcolsep\relax}
 }
-\caption{\textbf{Áreas naturales protegidas y humedales de la región << nombre_region >>} \\ << ge_anio.anp >>}
+\caption{\textbf{Superficie de áreas naturales protegidas y sitios Ramsar de la región << nombre_region >>} \\ << ge_anio.anp >>}
 \label{tabla_ge_anp} \\
 \hline
 \rowcolor{gray!30}
@@ -1346,16 +1352,23 @@ Por ámbito de competencia, << ge_anp_ambito_predominante >> concentra la mayor 
 \multicolumn{3}{r}{\small\textbf{(continúa)}} \\
 \endfoot
 \hline
-\tablefooterrow{3}{Fuente: & IIEG, con base en CONANP. Áreas Naturales Protegidas, 2025. CONAGUA. Inventario Nacional de Humedales, 2021.}
+\tablefooterrow{3}{Nota: & Las áreas destinadas voluntariamente a la conservación (ADVC) certificadas forman parte de las áreas naturales protegidas de competencia federal. Los sitios Ramsar corresponden a una designación internacional que puede coincidir territorialmente con las áreas naturales protegidas. Las superficies totales se calculan mediante unión geométrica, por lo que las categorías no necesariamente son aditivas.}
+\tablefooterrow{3}{Fuente: & IIEG, con base en CONANP. Áreas Naturales Protegidas, << ge_anio.anp >>.}
 \endlastfoot
 
-ANP federal & << ge_anp_sup_federal >> & << ge_anp_pct_federal >> \\
+Federal & << ge_anp_sup_federal >> & << ge_anp_pct_federal >> \\
 \hline
-ANP estatal & << ge_anp_sup_estatal >> & << ge_anp_pct_estatal >> \\
+\hspace{1.5em}\textit{De la cual: ADVC} & \textit{<< ge_anp_sup_advc >>} & \textit{<< ge_anp_pct_advc >>} \\
 \hline
-ANP municipal & << ge_anp_sup_municipal >> & << ge_anp_pct_municipal >> \\
+Estatal & << ge_anp_sup_estatal >> & << ge_anp_pct_estatal >> \\
 \hline
-Humedales & << ge_anp_sup_humedales >> & << ge_anp_pct_humedales >> \\
+Municipal & << ge_anp_sup_municipal >> & << ge_anp_pct_municipal >> \\
+\hline
+\thdr{Total de áreas naturales protegidas} & \thdr{<< ge_anp_superficie_protegida_ha >>} & \thdr{<< ge_anp_pct_superficie_protegida >>} \\
+\hline
+Sitios Ramsar & << ge_anp_sup_ramsar >> & << ge_anp_pct_ramsar >> \\
+\hline
+\thdr{Superficie total bajo figuras de conservación} & \thdr{<< ge_anp_sup_figuras_conservacion >>} & \thdr{<< ge_anp_pct_figuras_conservacion >>} \\
 \hline
 
 \end{longtable}
@@ -1371,24 +1384,25 @@ Humedales & << ge_anp_sup_humedales >> & << ge_anp_pct_humedales >> \\
   >{\raggedleft\arraybackslash}m{\dimexpr0.30\linewidth - 2\tabcolsep\relax}
   >{\raggedleft\arraybackslash}m{\dimexpr0.30\linewidth - 2\tabcolsep\relax}
 }
-\caption{\textbf{Porcentaje de superficie protegida y de humedales de los municipios de la región << nombre_region >>} \\ << ge_anio.anp >>}
+\caption{\textbf{Porcentaje de superficie de áreas naturales protegidas y de humedales de los municipios de la región << nombre_region >>} \\ << ge_anio.anp >>}
 \label{tabla_ge_anp_municipios} \\
 \hline
 \rowcolor{gray!30}
-\thh{0.40}{Municipio} & \thhl{0.30}{Superficie protegida (\%)} & \thhl{0.30}{Humedales (\%)} \\
+\thh{0.40}{Municipio} & \thhl{0.30}{Áreas naturales protegidas (\%)} & \thhl{0.30}{Humedales (\%)} \\
 \hline
 \endfirsthead
 \multicolumn{3}{l}{\small\textbf{(continuación)}} \\
 \hline
 \rowcolor{gray!30}
-\thh{0.40}{Municipio} & \thhl{0.30}{Superficie protegida (\%)} & \thhl{0.30}{Humedales (\%)} \\
+\thh{0.40}{Municipio} & \thhl{0.30}{Áreas naturales protegidas (\%)} & \thhl{0.30}{Humedales (\%)} \\
 \hline
 \endhead
 \hline
 \multicolumn{3}{r}{\small\textbf{(continúa)}} \\
 \endfoot
 \hline
-\tablefooterrow{3}{Fuente: & IIEG, con base en CONANP. Áreas Naturales Protegidas, 2025. CONAGUA. Inventario Nacional de Humedales, 2021.}
+\tablefooterrow{3}{Nota: & La superficie de áreas naturales protegidas incluye las ADVC certificadas y no incluye los sitios Ramsar. A escala regional, los humedales ocupan << ge_anp_sup_humedales >> hectáreas.}
+\tablefooterrow{3}{Fuente: & IIEG, con base en CONANP. Áreas Naturales Protegidas, << ge_anio.anp >>. CONAGUA. Inventario Nacional de Humedales, 2021.}
 \endlastfoot
 
 <% for fila in ge_anp_municipios %>
@@ -1403,7 +1417,7 @@ Humedales & << ge_anp_sup_humedales >> & << ge_anp_pct_humedales >> \\
 
 <% if ge_anp_mapa_activo %>
 \clearpage
-\mapatitulo*{Áreas naturales protegidas y humedales de la región << nombre_region >>, << ge_anio_mapa.anp >>}
+\mapatitulo*{Áreas naturales protegidas, sitios Ramsar y humedales de la región << nombre_region >>, << ge_anio_mapa.anp >>}
 << ge_anp_mapa >>
 %\mapafuente{Fuente: & CONANP. Áreas Naturales Protegidas, 2025.\\
 % & CONAGUA. Inventario Nacional de Humedales, 2021.\\

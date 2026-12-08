@@ -22,6 +22,7 @@ from pipelines.geografia.helpers.formatting import (
     fmt_pct,
     latex_escape,
 )
+from pipelines.geografia.helpers.context import build_anp_flags
 from pipelines.geografia.helpers.maps import resolve_maps
 
 CHARTS_DIR = Path("output/charts/regiones")
@@ -121,6 +122,7 @@ class Analizer(Stage):
         ctx.update(resolve_maps(self.clave))
         ctx["ge_cl_fuente_cartografica"] = "la cartografía Köppen–García"
         ctx["ge_ene_anio"] = ctx["ge_anio"]["energia"]
+        ctx["ge_anp_hay"] = build_anp_flags(scalars)
         viento = scalars["ge_dg_viento_predom"]
         ctx["ge_dg_viento_frecuencia"] = fmt_pct(scalars["ge_dg_viento_predom_fr"])
         ctx["ge_dg_viento_origen"] = (
@@ -157,6 +159,9 @@ class Analizer(Stage):
                 {
                     "No sobreexplotado": scalars["ge_ac_pct_no_sobreexplotado"],
                     "Sobreexplotado": scalars["ge_ac_pct_sobreexplotado"],
+                    "Sin clasificación": scalars.get(
+                        "ge_ac_pct_sin_informacion_condicion"
+                    ),
                 },
             ),
             (
@@ -164,6 +169,9 @@ class Analizer(Stage):
                 {
                     "Con disponibilidad": scalars["ge_ac_pct_con_disponibilidad"],
                     "Sin disponibilidad": scalars["ge_ac_pct_sin_disponibilidad"],
+                    "Sin clasificación": scalars.get(
+                        "ge_ac_pct_sin_informacion_disponibilidad"
+                    ),
                 },
             ),
         ]

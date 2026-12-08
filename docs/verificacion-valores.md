@@ -94,7 +94,7 @@ Los N/D-consistente tienen causas conocidas:
 
 - **Cobertura de superficies.** Las categorías de sequía (`ge_ds_categorias`), erosión efectiva (`ge_er_categorias`) y erosión potencial (`ge_ee_categorias`) suman entre 0.1 y 1.1 % menos que el área de la región, por la cobertura del ráster. Sus porcentajes están calculados sobre el área regional completa, así que no suman 100.
 - **Acuíferos.** En algunas regiones "con + sin disponibilidad" y "sobreexplotado + no" suman entre 97 y 99.6 %, porque los acuíferos no cubren todo el territorio.
-- **ANP.** En unas 10 regiones, federal + estatal + municipal supera `ge_anp_superficie_protegida_ha`. Lo más probable es que haya áreas encimadas.
+- **ANP.** Federal + estatal + municipal puede superar `ge_anp_superficie_protegida_ha` porque las áreas se traslapan; ambas superficies son uniones geométricas. La verificación comprueba relaciones válidas (ADVC ≤ federal, ANP ≤ suma de ámbitos, ANP y Ramsar ≤ figuras de conservación ≤ ANP + Ramsar, y ninguna unión supera la superficie regional) en lugar de exigir una suma exacta.
 - **Infraestructura energética (Centro).** Las filas suman 769 unidades, pero los porcentajes se calcularon sobre unas 775. Probablemente falta una clase "otros".
 - **Superficie regional.** `ge_dg_superficie_region_km2` difiere en torno al 0.01 % de la suma de la capa de geología; por ejemplo, Altos Norte da 8,554.24 contra 8,553.37 km².
 - **Lugares de delitos en Costa Sur.** La Huerta (8.48) y Villa Purificación (7.99) empatan con otro municipio cuando la variación se redondea a 2 decimales. El pipeline les da el mismo lugar y el SQL sin redondear los separa por uno. En la tabla se ven iguales.

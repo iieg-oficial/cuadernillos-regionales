@@ -107,6 +107,50 @@ def build_anp_text(ctx):
     return " ".join(parts).rstrip(".")
 
 
+def _positive(value):
+    return value is not None and value > 0
+
+
+def build_anp_flags(scalars):
+    """Condiciones de presentación de ANP y sitios Ramsar.
+
+    Se calculan con los valores numéricos originales, no con texto formateado.
+    `dato_*` distingue la ausencia de información (None) de un cero real.
+    """
+
+    def known(key):
+        return scalars.get(key) is not None
+
+    def positive(key):
+        return _positive(scalars.get(key))
+
+    return {
+        "dato_anp": known("ge_anp_superficie_protegida_ha"),
+        "anp": positive("ge_anp_superficie_protegida_ha"),
+        "una": scalars.get("ge_anp_numero_anp") == 1,
+        "ambito": known("ge_anp_ambito_predominante")
+        and known("ge_anp_pct_ambito_predominante"),
+        "dato_advc": known("ge_anp_sup_advc"),
+        "advc": positive("ge_anp_sup_advc"),
+        "dato_ramsar": known("ge_anp_sup_ramsar"),
+        "ramsar": positive("ge_anp_sup_ramsar"),
+        "dato_conjunto": known("ge_anp_sup_figuras_conservacion"),
+        "humedales": known("ge_anp_superficie_humedales_ha")
+        and known("ge_anp_pct_humedales"),
+        "extremos_anp": all(
+            known(key)
+            for key in (
+                "ge_anp_municipio_mayor_proteccion",
+                "ge_anp_pct_municipio_mayor_proteccion",
+                "ge_anp_municipio_menor_proteccion",
+                "ge_anp_pct_municipio_menor_proteccion",
+            )
+        ),
+        "extremo_humedales": known("ge_anp_municipio_mayor_humedales")
+        and known("ge_anp_pct_municipio_mayor_humedales"),
+    }
+
+
 SENTINELS = {"sin_dato", "sin dato", "nd", "n/d", "na", "n/a", "null", "none"}
 
 
