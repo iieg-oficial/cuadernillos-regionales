@@ -2,6 +2,8 @@
 
 Reporte de la verificación del 7 de diciembre de 2026 (#32, #33). Compara los valores que genera el pipeline de cada sección contra consultas SQL independientes: las sumas, porcentajes y lugares se calculan en la base, sin usar las queries ni los analizers del pipeline.
 
+Geografía se volvió a verificar el 8 de diciembre de 2026, después de cargar `geografia_regional_2026.sql` en `cuadernillos_geo` (#40).
+
 ## Cómo correrlo
 
 ```bash
@@ -28,7 +30,7 @@ El pipeline no tiene errores de cálculo. Las diferencias que quedan son inconsi
 | Demografía | 6,053 | 0 | — |
 | Economía | 7,219 | 0 | — |
 | Gobierno y seguridad | 5,244 | 2 | Empates por redondeo |
-| Geografía | 16,607 | 76 | Inconsistencias en `cuadernillos_geo` |
+| Geografía | 16,655 | 73 | Inconsistencias en `cuadernillos_geo` |
 
 Los N/D-consistente tienen causas conocidas:
 
@@ -73,7 +75,7 @@ Los N/D-consistente tienen causas conocidas:
 
    Por eso la mayor parte de `gs_tabla_ingresos` sale N/D y los lugares estatales se calculan entre 40 municipios. La documentación menciona un filtro `INCOMPLETE_INGRESOS_PROPIOS` que no está en el código. Propuesta: usar 2024 y 2023 (#28).
 
-2. **La precipitación anual no cuadra con la suma de los 12 meses.** Pasa en las 12 regiones: `ge_p_acumulada_anual` (igual a `ge_pp_media_anual`) es de 3 a 11 % menor que la suma de `ge_pp_med_ene..dic`. En Centro la suma mensual incluso supera `ge_pp_max_anual`. La tabla de precipitación muestra la fila "Anual" junto a meses que suman otra cifra. Lo debe corregir quien prepara `cuadernillos_geo`.
+2. **La precipitación anual no cuadra con la suma de los 12 meses.** Pasa en las 12 regiones: `ge_p_acumulada_anual` (igual a `ge_pp_media_anual`) es de 3 a 11 % menor que la suma de `ge_pp_med_ene..dic`. En Centro la suma mensual incluso supera `ge_pp_max_anual`. La tabla de precipitación muestra la fila "Anual" junto a meses que suman otra cifra. Lo debe corregir quien prepara `cuadernillos_geo`. La carga del 8 de diciembre no lo corrigió: las cifras siguen iguales.
 
    | Región | Anual | Suma mensual | Máximo anual |
    |---|---|---|---|
@@ -93,9 +95,12 @@ Los N/D-consistente tienen causas conocidas:
 ## Detalles de los datos (no son errores del pipeline)
 
 - **Cobertura de superficies.** Las categorías de sequía (`ge_ds_categorias`), erosión efectiva (`ge_er_categorias`) y erosión potencial (`ge_ee_categorias`) suman entre 0.1 y 1.1 % menos que el área de la región, por la cobertura del ráster. Sus porcentajes están calculados sobre el área regional completa, así que no suman 100.
-- **Acuíferos.** En algunas regiones "con + sin disponibilidad" y "sobreexplotado + no" suman entre 97 y 99.6 %, porque los acuíferos no cubren todo el territorio.
-- **ANP.** En unas 10 regiones, federal + estatal + municipal supera `ge_anp_superficie_protegida_ha`. Lo más probable es que haya áreas encimadas.
-- **Infraestructura energética (Centro).** Las filas suman 769 unidades, pero los porcentajes se calcularon sobre unas 775. Probablemente falta una clase "otros".
+- **Clasificaciones climáticas.** En Costa Sur y Costa-Sierra Occidental, `ge_cl_clasificaciones` suma alrededor de 0.15 % menos que el área de la región, también por la cobertura del ráster.
+- **Acuíferos.** En Ciénega, Sureste, Costa Sur y Costa-Sierra Occidental, "con + sin disponibilidad" y "sobreexplotado + no" suman entre 97.3 y 99.97 %. El faltante es superficie sin información: con las columnas nuevas `ge_ac_{pct,sup}_sin_informacion_{disponibilidad,condicion}` la suma da 100 %. El cuadernillo todavía no muestra esa superficie.
+- **ANP.** Federal + estatal + municipal no cuadra con `ge_anp_superficie_protegida_ha` en 10 regiones:
+  - en Centro y Altos Norte la suma es mayor, probablemente porque hay áreas encimadas;
+  - en las otras 8 es menor. El caso extremo es Lagunas: 1,132 contra 15,304 ha, con ámbito predominante "ramsar". La superficie Ramsar no entra en ninguno de los tres ámbitos.
+- **Infraestructura energética (Centro).** Corregido en la carga del 8 de diciembre: las filas ya cuadran con los porcentajes.
 - **Superficie regional.** `ge_dg_superficie_region_km2` difiere en torno al 0.01 % de la suma de la capa de geología; por ejemplo, Altos Norte da 8,554.24 contra 8,553.37 km².
 - **Lugares de delitos en Costa Sur.** La Huerta (8.48) y Villa Purificación (7.99) empatan con otro municipio cuando la variación se redondea a 2 decimales. El pipeline les da el mismo lugar y el SQL sin redondear los separa por uno. En la tabla se ven iguales.
 - **Asegurados IMSS sin sector.** Los registros sin `sector_economico_4` son todos `no_trabajadores` (`ta = 0`): 633,798 de 2,692,241 en Jalisco al corte del 30 de septiembre de 2026. El pipeline hace bien en excluirlos; el total de trabajadores asegurados es la suma de `ta`.
@@ -105,6 +110,7 @@ Los N/D-consistente tienen causas conocidas:
 - **Hacinamiento en marginación.** `pct_hacinamiento` lee `prom_ocup_por_cuarto`. Por el nombre sería un promedio de ocupantes, pero el valor parece porcentaje (41.58 en Bolaños). Hay que confirmar qué contiene la columna.
 - **Variación de delitos.** Cuando la tasa anterior es 0 o falta, `aggregate()` pone 0.00 y la regla documentada dice N/D. Hoy no ocurre en ningún municipio.
 - **Errores de conexión silenciosos.** Los `Extract` de economía y gobierno capturan cualquier error de conexión y continúan con datos vacíos. Si se cae la VPN, el cuadernillo sale con N/D sin error; el script de verificación sí lo detecta como DIFF.
+- **Acuíferos y ANP sin categoría.** Falta decidir si el cuadernillo debe mostrar la superficie de acuíferos sin información y el ámbito Ramsar de las ANP, para que las categorías sumen el total.
 - **Participación electoral.** Filtra solo por `municipio_id`, sin `entidad_id`. Hoy no afecta porque `stg_participacion` solo tiene Jalisco.
 
 ## Lo que no cubre la verificación
